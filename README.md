@@ -2,90 +2,304 @@
 
 **Nettoyer les applications préinstallées d'un HONOR Magic4 Lite, sans root.**
 
-HonorDebloat est un outil indépendant en développement. Son premier prototype réalise un inventaire ADB en lecture seule. Les fonctions de désinstallation, désactivation, restauration et classification des risques ne sont pas encore implémentées.
+HonorDebloat est un projet indépendant qui vise à inventorier les applications d'un téléphone HONOR, expliquer leur rôle et laisser l'utilisateur choisir celles qu'il souhaite désinstaller pour son compte Android ou simplement désactiver.
 
-## État des fonctionnalités
+> **État du projet : prototype d'inventaire ADB en lecture seule.** La branche de développement contient une première version Python pour Windows 10 : détection ADB, lecture des propriétés du téléphone, inventaire des packages de l'utilisateur Android courant et export JSON/CSV. Cette version ne désinstalle, ne désactive et ne restaure aucune application. Le test sur le HONOR Magic4 Lite réel reste à effectuer.
 
-| Fonctionnalité | État |
-| --- | --- |
-| Détection ADB et choix explicite de l'appareil | Prototype implémenté, test réel à effectuer |
-| Lecture des propriétés modèle / Android / build | Prototype implémenté |
-| Vérification du profil cible | Contrôle strict implémenté, à valider sur appareil |
-| Inventaire des packages de l'utilisateur Android courant | Prototype implémenté |
-| Export JSON et CSV | Implémenté |
-| Classification des risques | Non implémentée |
-| Désinstallation / désactivation | Non implémentées |
-| Restauration et interface graphique | Non implémentées |
+## Sommaire
 
-## Configuration Windows 10
+- [Objectifs](#objectifs)
+- [Les deux modes](#les-deux-modes)
+- [Niveaux de risque et protections](#niveaux-de-risque-et-protections)
+- [Compatibilité](#compatibilité)
+- [Guide utilisateur](#guide-utilisateur)
+- [Restauration](#restauration)
+- [Dépannage](#dépannage)
+- [Sécurité et limites](#sécurité-et-limites)
+- [Feuille de route](#feuille-de-route)
+- [Signaler un problème](#signaler-un-problème)
 
-1. Installer Python 3.10 ou plus récent.
-2. Télécharger Android SDK Platform-Tools depuis le site officiel : https://developer.android.com/tools/releases/platform-tools
-3. Extraire Platform-Tools et ajouter son dossier au PATH, ou conserver le chemin vers adb.exe.
-4. Activer le débogage USB sur le téléphone, le connecter et accepter la clé RSA de l'ordinateur.
+## Objectifs
 
-Vérifier dans PowerShell :
+- Fonctionner sans root et sans déverrouiller le bootloader.
+- Utiliser Android Debug Bridge (ADB) depuis un ordinateur.
+- Détecter les applications réellement présentes sur le téléphone.
+- Afficher leur nom, identifiant de paquet, description et niveau de risque.
+- Laisser l'utilisateur choisir les applications individuellement.
+- Proposer deux actions : désinstaller pour l'utilisateur courant ou désactiver.
+- Enregistrer les opérations et faciliter leur restauration.
+- Ne jamais modifier le téléphone pendant une simple analyse.
 
-    python --version
-    adb devices
+## Les deux modes
 
-## Lancer l'inventaire
+### 1. Désinstaller pour l'utilisateur courant
+
+Lorsque Android l'autorise, l'outil utilisera une commande équivalente à :
+
+~~~bash
+adb shell pm uninstall --user 0 NOM.DU.PAQUET
+~~~
+
+Cette commande retire l'application pour l'utilisateur Android 0. Pour une application préinstallée, elle ne supprime généralement pas l'APK de la partition système : elle peut donc souvent être réinstallée pour l'utilisateur. Cela dépend toutefois du paquet et du firmware.
+
+### 2. Désactiver
+
+La désactivation conserve l'application sur l'appareil, mais empêche son exécution pour l'utilisateur concerné :
+
+~~~bash
+adb shell pm disable-user --user 0 NOM.DU.PAQUET
+~~~
+
+Pour la réactiver :
+
+~~~bash
+adb shell pm enable NOM.DU.PAQUET
+~~~
+
+La désactivation sera généralement le choix à privilégier pour tester l'impact d'une application avant d'envisager de la désinstaller.
+
+Ces commandes illustrent le principe technique. Il faudra utiliser les commandes générées par la version du programme et vérifier leur résultat.
+
+
+
+## Prototype actuel — Windows 10
+
+Le prototype se lance depuis PowerShell ou l'invite de commandes. Il nécessite Python 3.10+ et les Android SDK Platform-Tools officiels.
 
 Depuis le dossier du projet :
 
-    python main.py
+~~~powershell
+python --version
+adb devices
+python main.py
+~~~
 
 Si ADB n'est pas dans le PATH :
 
-    python main.py --adb "C:\Android\platform-tools\adb.exe"
+~~~powershell
+python main.py --adb "C:\Android\platform-tools\adb.exe"
+~~~
 
-Si plusieurs appareils ADB autorisés sont connectés, choisir explicitement l'appareil pour cette session :
+Si plusieurs appareils ADB autorisés sont connectés, sélectionne explicitement celui à analyser :
 
-    python main.py --serial "SERIAL_ADB"
+~~~powershell
+python main.py --serial "SERIAL_ADB"
+~~~
 
-Le numéro de série sert uniquement à adresser les commandes ADB. Il n'est jamais écrit dans les rapports.
+Les rapports sont créés dans le dossier local `reports` au format JSON et CSV. Le numéro de série sert uniquement à cibler l'appareil pendant la session et n'est pas exporté. Le dossier de rapports est exclu de Git.
 
-Les rapports JSON et CSV sont créés dans le dossier reports. Vérifie leur contenu avant tout partage.
+Le prototype détecte l'utilisateur Android courant et inventorie ses packages. Les niveaux de risque restent `unassessed` et aucun package n'est sélectionné automatiquement. Une configuration différente du firmware cible est signalée comme non vérifiée ; l'inventaire en lecture seule reste possible.
 
-## Sécurité du prototype
+Tests unitaires :
 
-- Aucune commande ADB de modification du téléphone n'est présente dans ce prototype.
-- Aucun package n'est sélectionné automatiquement ; selected vaut toujours false.
-- Tous les packages sont classés unassessed : aucun n'est déclaré sûr ou supprimable.
-- Une configuration différente ou incomplète est signalée comme non vérifiée. L'inventaire en lecture seule reste possible.
-- L'utilisateur Android courant est détecté au lieu de supposer systématiquement l'utilisateur 0.
-- Le numéro de série ADB n'est pas exporté.
-- Les commandes ADB sont exécutées sans shell Windows et avec un délai maximal.
-- Les rapports locaux sont ignorés par Git.
+~~~powershell
+python -m unittest discover -s tests -v
+~~~
 
-## Tests
+Ces tests couvrent le parsing de la sortie du gestionnaire de paquets. Ils ne constituent pas une validation sur appareil réel.
 
-Exécuter les tests unitaires :
+## Niveaux de risque et protections
 
-    python -m unittest discover -s tests -v
+| Niveau | Signification | Comportement prévu |
+| --- | --- | --- |
+| 🟢 Faible | Application facultative, sans dépendance connue | Sélection possible après lecture |
+| 🟡 Modéré | Peut désactiver une fonction secondaire | Avertissement et confirmation |
+| 🟠 Élevé / inconnu | Rôle ou dépendances incertains | Non sélectionné par défaut ; blocage possible |
+| 🔴 Protégé | Composant Android, démarrage, téléphonie ou sécurité essentiel | Action bloquée |
+| 🔵 Application utilisateur | Application installée par l'utilisateur | Choix laissé à l'utilisateur |
 
-Les tests couvrent le parsing de la sortie du gestionnaire de paquets. Ils ne remplacent pas un test sur le HONOR Magic4 Lite réel.
+Une couleur n'est jamais une garantie absolue. Le rôle d'un paquet peut varier selon la région, la version de MagicOS et les applications utilisées. Un paquet inconnu ne sera jamais déclaré sûr sur la seule base de son nom.
 
-## Profil cible initial
+### Protections prévues
 
-- Appareil : HONOR Magic4 Lite 5G
-- Modèle : ANY-LX1
-- Android : 13
-- MagicOS : 7.1
-- Build : 7.1.0.250(C431E65R2P3)
-- SoC : Qualcomm Snapdragon 680
+- Aucun paquet précoché lors de la première analyse.
+- Aperçu des actions avant exécution.
+- Confirmation explicite avant toute modification.
+- Protection des composants Android, Google et HONOR essentiels.
+- Avertissement pour les fonctions appels, SMS, réseau mobile, interface, mises à jour, sécurité et compte HONOR.
+- Vérification de l'appareil ADB connecté.
+- Enregistrement de l'état initial et du résultat de chaque action.
+- Vérification du résultat retourné par ADB.
+- Restauration des opérations prises en charge.
 
-La compatibilité exacte ne sera considérée comme validée qu'après comparaison des propriétés réellement retournées par l'appareil. Les profils et listes de packages seront fondés sur des inventaires collectés sur ce firmware précis.
+## Compatibilité
 
-## Principes du projet
+Le premier appareil visé est le **HONOR Magic4 Lite**.
 
-- Aucun paquet précoché.
-- Aucun paquet déclaré supprimable sans analyse documentée.
-- Inventaire initial sans modification.
-- Confirmation explicite avant toute future opération.
-- Journalisation et restauration à développer avant les fonctions de modification.
-- Aucun IMEI, numéro de série, identifiant de compte ou autre donnée personnelle dans le dépôt.
+La compatibilité devra être vérifiée pour chaque configuration :
 
-## Dépôt
+- variante 4G ou 5G ;
+- numéro de modèle ;
+- version Android ;
+- version de MagicOS ;
+- région et firmware.
 
-https://github.com/shenri52/HonorDebloat
+Une liste provenant d'un autre modèle HONOR, d'un firmware chinois ou d'un autre téléphone ne doit pas être appliquée sans vérification. La liste de paquets dédiée au Magic4 Lite sera constituée à partir d'inventaires réels et validée progressivement.
+
+## Guide utilisateur
+
+### Avant de commencer
+
+1. Sauvegarder les données importantes du téléphone.
+2. Charger suffisamment la batterie.
+3. Vérifier que les appels, SMS, données mobiles, appareil photo, authentification, paiement et applications indispensables fonctionnent.
+4. Ne pas traiter un paquet dont le rôle n'est pas compris.
+5. Conserver les rapports et sauvegardes générés par l'outil.
+
+### Étape 1 — Activer les options développeur
+
+Sur le téléphone :
+
+1. Ouvrir **Paramètres → À propos du téléphone**.
+2. Repérer le **numéro de build** (l'intitulé ou l'emplacement peut varier selon MagicOS).
+3. Appuyer plusieurs fois sur ce numéro jusqu'à l'activation du mode développeur.
+4. Revenir aux paramètres et ouvrir **Options pour les développeurs**.
+5. Activer **Débogage USB**.
+
+Ne pas modifier les autres options développeur sans nécessité.
+
+### Étape 2 — Installer ADB sur l'ordinateur
+
+Télécharger les **Android SDK Platform-Tools** depuis le site officiel de Google :
+
+<https://developer.android.com/tools/releases/platform-tools>
+
+Extraire l'archive dans un dossier accessible. HonorDebloat devra fournir un lancement simple qui utilise ces outils ou permet d'indiquer leur emplacement.
+
+Éviter les exécutables ADB provenant de sites non officiels.
+
+### Étape 3 — Connecter le téléphone
+
+1. Relier le téléphone à l'ordinateur avec un câble USB permettant le transfert de données.
+2. Déverrouiller le téléphone.
+3. À l'apparition de la demande « Autoriser le débogage USB ? », vérifier l'ordinateur indiqué.
+4. N'autoriser que son propre ordinateur.
+5. Vérifier la connexion depuis l'ordinateur :
+
+~~~bash
+adb devices
+~~~
+
+Le téléphone doit apparaître avec l'état device. Si l'état est unauthorized, regarder l'écran du téléphone et accepter la demande. Ne pas poursuivre si l'appareil attendu n'est pas identifié.
+
+### Étape 4 — Analyser les applications
+
+1. Lancer HonorDebloat.
+2. Vérifier le modèle et les versions détectés.
+3. Lancer une **analyse sans modification**.
+4. Examiner le nom, l'identifiant du paquet, la description, le niveau de risque et les conséquences connues.
+5. Ne sélectionner que les applications dont le rôle est compris.
+
+**L'analyse ne doit ni désinstaller ni désactiver quoi que ce soit.**
+
+### Étape 5 — Choisir une action
+
+Pour chaque application sélectionnée, choisir explicitement :
+
+- **Désinstaller pour l'utilisateur courant**, si Android l'autorise et si le choix est compris ;
+- **Désactiver**, pour conserver l'application tout en empêchant son exécution.
+
+Relire le récapitulatif : nom, identifiant du paquet, action et avertissement associé. Confirmer ensuite l'opération. Les applications protégées doivent rester bloquées.
+
+### Étape 6 — Vérifier le téléphone
+
+Après le nettoyage :
+
+1. Redémarrer le téléphone si l'outil le recommande.
+2. Tester les appels, SMS, Wi-Fi, données mobiles, Bluetooth, appareil photo, notifications, Play Store, compte HONOR et applications importantes.
+3. En cas de dysfonctionnement, restaurer en priorité la dernière application modifiée.
+4. Conserver le rapport de session.
+
+### Étape 7 — Terminer proprement
+
+1. Fermer HonorDebloat.
+2. Débrancher le câble USB.
+3. Désactiver le débogage USB dans les options développeur si tu n'en as plus besoin.
+4. Conserver les sauvegardes et journaux dans un endroit sûr.
+
+## Restauration
+
+### Réinstaller pour l'utilisateur courant
+
+Pour une application préinstallée retirée uniquement pour l'utilisateur 0, Android peut permettre :
+
+~~~bash
+adb shell cmd package install-existing --user 0 NOM.DU.PAQUET
+~~~
+
+Le programme devra vérifier que le paquet existe encore sur l'appareil et contrôler le résultat.
+
+### Réactiver une application
+
+Pour une application désactivée :
+
+~~~bash
+adb shell pm enable NOM.DU.PAQUET
+~~~
+
+### Limites
+
+- Une application installée par l'utilisateur puis désinstallée peut nécessiter une réinstallation depuis sa source habituelle.
+- Une application système réellement supprimée ou un composant modifié par une autre méthode ne peut pas nécessairement être restauré par HonorDebloat.
+- Une mise à jour système ou une réinitialisation peut modifier l'état des applications.
+- Le journal de session n'est pas une sauvegarde complète du téléphone.
+
+## Dépannage
+
+| Problème | Vérifications |
+| --- | --- |
+| Aucun appareil affiché | Tester un câble USB de données, un autre port et vérifier les pilotes si nécessaire. |
+| État unauthorized | Déverrouiller le téléphone et accepter la demande de débogage USB. |
+| Plusieurs appareils affichés | Déconnecter les autres appareils ou sélectionner explicitement le bon. |
+| Commande refusée | Le firmware peut interdire l'opération ; ne pas chercher à contourner la protection. |
+| Application toujours visible | Vérifier son état et distinguer une icône résiduelle d'une application active. |
+| Fonction du téléphone en panne | Restaurer le dernier paquet modifié et joindre le journal au rapport de problème. |
+
+## Sécurité et limites
+
+HonorDebloat utilise les interfaces ADB d'Android. Il ne contourne pas les protections du constructeur et ne garantit pas que toute application préinstallée puisse être retirée.
+
+Une opération ADB peut rendre indisponible une fonction, perturber une mise à jour ou provoquer un comportement inattendu. Même une désactivation réversible peut avoir des conséquences si le paquet est utilisé par d'autres composants.
+
+- Utiliser l'outil uniquement sur un appareil que l'on possède ou que l'on est autorisé à administrer.
+- Ne jamais supprimer un paquet système sur la seule base de son nom.
+- Ne pas considérer les listes communautaires comme une vérité universelle.
+- Faire une sauvegarde des données importantes avant toute modification.
+- En cas de doute, ne rien modifier.
+
+**HonorDebloat est un projet indépendant et non officiel. Il n'est ni développé, ni approuvé, ni pris en charge par HONOR, Google ou Android.**
+
+## Feuille de route
+
+Les cases ne seront cochées qu'une fois la fonctionnalité présente et testée.
+
+- [ ] Détection ADB et identification du modèle / firmware.
+- [ ] Inventaire des paquets installés et export de l'inventaire.
+- [ ] Profil documenté pour HONOR Magic4 Lite (4G / 5G et variantes firmware).
+- [ ] Classification des applications avec justification et niveau de risque.
+- [ ] Interface de sélection individuelle des applications.
+- [ ] Mode désinstallation pour l'utilisateur courant.
+- [ ] Mode désactivation.
+- [ ] Aperçu des actions et confirmation explicite.
+- [ ] Sauvegarde de l'état avant modification.
+- [ ] Restauration et vérification après action.
+- [ ] Journaux lisibles et guide de dépannage.
+- [ ] Tests sur appareil réel et documentation des résultats.
+
+## Signaler un problème
+
+Pour signaler un problème, ouvrir une issue GitHub et indiquer :
+
+- variante exacte du HONOR Magic4 Lite (4G / 5G) ;
+- numéro de modèle ;
+- version Android et MagicOS ;
+- version de HonorDebloat ;
+- système de l'ordinateur et version d'ADB ;
+- étape concernée et message d'erreur exact ;
+- paquet concerné, si applicable.
+
+Avant de joindre un journal, vérifier qu'il ne contient pas d'informations personnelles, d'identifiants ou de données sensibles. Ne jamais publier de numéro de série, IMEI, adresse e-mail ou identifiant de compte.
+
+---
+
+Dépôt : <https://github.com/shenri52/HonorDebloat>
