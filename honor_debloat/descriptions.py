@@ -194,6 +194,7 @@ PACKAGE_DESCRIPTIONS = {
     "com.hihonor.medialibrary": "Bibliothèque média HONOR : fournisseur de données et de métadonnées pour les photos, vidéos et autres médias ; utilisée par des fonctions de galerie et d'analyse multimédia.",
     "com.hihonor.mediamaterial": "Composant HONOR HnMediaMaterial associé à des ressources ou contenus multimédias ; rôle précis non confirmé pour le firmware cible.",
     "com.hihonor.msdp": "HONOR Multimodal Sensor Data Platform : plateforme de services et de données provenant de plusieurs capteurs de l'appareil.",
+    "com.hihonor.cooperatedconfig": "Composant HONOR identifié comme Collaborative configuration ; associé à une configuration coopérative, sans périmètre fonctionnel confirmé pour le firmware cible.",
     
     # Qualcomm platform services
     "com.qti.dpmserviceapp": "Service Qualcomm de gestion de l'alimentation et des performances de l'appareil.",
