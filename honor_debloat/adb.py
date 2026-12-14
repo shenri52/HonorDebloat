@@ -45,10 +45,17 @@ def _find_adb(executable: str | None = None) -> str | None:
         sdk = Path(local_app_data) / "Android" / "Sdk" / "platform-tools"
         candidates.extend((sdk / "adb.exe", sdk / "adb"))
 
-    home = Path.home()
+    # Path.home() can fail in stripped-down environments (including tests or
+    # service accounts). It is only an optional search location.
+    try:
+        home = Path.home()
+    except (RuntimeError, OSError):
+        home = None
     cwd = Path.cwd()
-    for folder in (home / "platform-tools", cwd / "platform-tools",
-                   Path("C:/platform-tools")):
+    folders = [cwd / "platform-tools", Path("C:/platform-tools")]
+    if home is not None:
+        folders.insert(0, home / "platform-tools")
+    for folder in folders:
         candidates.extend((folder / "adb.exe", folder / "adb"))
 
     seen = set()
