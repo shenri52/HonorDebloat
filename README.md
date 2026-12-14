@@ -98,6 +98,10 @@ python -m unittest discover -s tests -v
 
 Ces tests couvrent le parsing de la sortie du gestionnaire de paquets. Ils ne constituent pas une validation sur appareil réel.
 
+Un premier module interne d'actions est également en préparation. Il contient une primitive de désactivation qui n'est pas encore exposée par l'interface ni appelée par `main.py`. Après une désactivation, le nettoyage du cache n'est tenté que si la sortie de `adb shell pm help` annonce explicitement l'option `--cache-only`. Si cette capacité n'est pas annoncée ou ne peut pas être vérifiée, le nettoyage est ignoré.
+
+**Protection des données :** HonorDebloat ne doit jamais remplacer ce nettoyage par `pm clear` sans `--cache-only`, car cette commande efface les données de l'application (comptes, réglages, fichiers et bases locales), pas seulement son cache.
+
 ## Niveaux de risque et protections
 
 | Niveau | Signification | Comportement prévu |
@@ -280,6 +284,7 @@ Les cases ne seront cochées qu'une fois la fonctionnalité présente et testée
 - [ ] Interface de sélection individuelle des applications.
 - [ ] Mode désinstallation pour l'utilisateur courant.
 - [ ] Mode désactivation.
+- [ ] Nettoyage du cache uniquement après désactivation, si `--cache-only` est explicitement supporté par l'appareil.
 - [ ] Aperçu des actions et confirmation explicite.
 - [ ] Sauvegarde de l'état avant modification.
 - [ ] Restauration et vérification après action.
