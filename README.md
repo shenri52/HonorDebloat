@@ -168,7 +168,7 @@ Télécharger les **Android SDK Platform-Tools** depuis le site officiel de Goog
 
 <https://developer.android.com/tools/releases/platform-tools>
 
-Extraire l'archive dans un dossier accessible. HonorDebloat devra fournir un lancement simple qui utilise ces outils ou permet d'indiquer leur emplacement.
+Extraire l'archive dans un dossier accessible. HonorDebloat recherche automatiquement ADB dans les emplacements courants ou permet d'indiquer explicitement son chemin avec `--adb`.
 
 Éviter les exécutables ADB provenant de sites non officiels.
 
