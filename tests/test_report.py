@@ -40,6 +40,8 @@ class ReportExportTests(unittest.TestCase):
                 rows = list(csv.DictReader(handle))
             self.assertEqual(len(rows), 1)
             self.assertEqual(rows[0]["package"], "com.example.app")
+            self.assertIn("description", rows[0])
+            self.assertIn("description_source", rows[0])
             self.assertEqual(rows[0]["selected"], "False")
 
     def test_json_does_not_export_device_serial(self):
