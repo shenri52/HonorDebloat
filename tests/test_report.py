@@ -33,7 +33,7 @@ class ReportExportTests(unittest.TestCase):
             self.assertTrue(csv_path.is_file())
 
             exported = json.loads(json_path.read_text(encoding="utf-8"))
-            self.assertEqual(exported["package_count"] if "package_count" in exported else len(exported["packages"]), 1)
+            self.assertEqual(len(exported["packages"]), 1)
             self.assertEqual(exported["device"]["compatibility"]["status"], "compatible_exact")
 
             with csv_path.open(encoding="utf-8-sig", newline="") as handle:
