@@ -58,6 +58,11 @@ class PackageDescriptionTests(unittest.TestCase):
             "com.hihonor.securitypluginbase",
             "com.hihonor.synergy",
             "com.hihonor.trustcircle",
+            "com.hihonor.brain",
+            "com.hihonor.carrierlocation",
+            "com.hihonor.medialibrary",
+            "com.hihonor.mediamaterial",
+            "com.hihonor.msdp",
         )
         for package in packages:
             with self.subTest(package=package):
