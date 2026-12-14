@@ -102,9 +102,9 @@ Tests unitaires :
 python -m unittest discover -s tests -v
 ~~~
 
-Les tests unitaires couvrent le parsing des packages, la reconnaissance stricte du build, les garde-fous du module d'action, la recherche automatique d'ADB, le catalogue de descriptions et les exports JSON/CSV. Ils ne constituent pas une validation sur appareil réel.
+Les tests unitaires couvrent le parsing des packages, la reconnaissance stricte du build, les garde-fous du module d'action, la politique de protection, la recherche automatique d'ADB, le catalogue de descriptions et les exports JSON/CSV. Ils ne constituent pas une validation sur appareil réel.
 
-Un premier module interne d'actions est également en préparation. Il contient une primitive de désactivation qui n'est pas encore exposée par l'interface ni appelée par `main.py`. Après une désactivation, le nettoyage du cache n'est tenté que si la sortie de `adb shell pm help` annonce explicitement l'option `--cache-only`. Si cette capacité n'est pas annoncée ou ne peut pas être vérifiée, le nettoyage est ignoré.
+Un module `protection.py` définit une première politique préventive pour des packages présents dans l'inventaire connu : protection stricte, protection préventive ou package non évalué. Les packages non évalués sont bloqués par défaut ; aucun package n'est déclaré sûr. Cette politique est indépendante et n'est pas encore raccordée à `actions.py` : elle ne constitue donc pas encore un garde-fou effectif contre un appel direct à la primitive d'action. Les catégories restent provisoires tant que le firmware exact et les dépendances n'ont pas été validés sur appareil réel.\n\nUn premier module interne d'actions est également en préparation. Il contient une primitive de désactivation qui n'est pas encore exposée par l'interface ni appelée par `main.py`. Après une désactivation, le nettoyage du cache n'est tenté que si la sortie de `adb shell pm help` annonce explicitement l'option `--cache-only`. Si cette capacité n'est pas annoncée ou ne peut pas être vérifiée, le nettoyage est ignoré.
 
 **Protection des données :** HonorDebloat ne doit jamais remplacer ce nettoyage par `pm clear` sans `--cache-only`, car cette commande efface les données de l'application (comptes, réglages, fichiers et bases locales), pas seulement son cache.
 
