@@ -101,7 +101,7 @@ public final class MainActivity extends Activity {
                 String packageName = info.packageName;
                 CharSequence rawLabel = packageManager.getApplicationLabel(info);
                 String label = rawLabel == null ? "" : rawLabel.toString().trim();
-                boolean hasLabel = !label.isEmpty();
+                boolean hasLabel = isUsableLabel(label, info);
 
                 JSONObject item = new JSONObject();
                 item.put("package", packageName);
@@ -127,6 +127,18 @@ public final class MainActivity extends Activity {
             exportButton.setEnabled(false);
             statusView.setText("Échec de lecture : " + exception.getClass().getSimpleName());
         }
+    }
+
+    private static boolean isUsableLabel(String label, ApplicationInfo info) {
+        if (label == null || label.isEmpty()) {
+            return false;
+        }
+        // getApplicationLabel() may fall back to ApplicationInfo.name when no
+        // human-readable label exists. Do not present that class name as a UI label.
+        if (label.equals(info.packageName)) {
+            return false;
+        }
+        return info.name == null || !label.equals(info.name);
     }
 
     private void chooseExportLocation() {
