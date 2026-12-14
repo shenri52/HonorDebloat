@@ -45,7 +45,7 @@ Après revue du code et compilation :
 5. Vérifier localement le JSON exporté ; il contient les noms des applications installées et doit rester privé.
 6. Récupérer le fichier depuis le PC avec ADB, en adaptant le chemin si un autre dossier a été choisi :
    ```powershell
-   C:\\platform-tools\\adb.exe pull /sdcard/Download/honor_labels.json
+   C:\platform-tools\adb.exe pull /sdcard/Download/honor_labels.json
    ```
 
 Le nom du fichier et le chemin dépendent du choix effectué dans le sélecteur Android. Ne lance pas cette procédure tant que le compagnon n'a pas été compilé et relu.
