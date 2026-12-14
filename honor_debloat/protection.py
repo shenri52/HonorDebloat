@@ -7,10 +7,10 @@ No package is currently declared safe to disable.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import StrEnum
+from enum import Enum
 
 
-class ProtectionLevel(StrEnum):
+class ProtectionLevel(str, Enum):
     STRICT = "strict"
     PREVENTIVE = "preventive"
     UNKNOWN = "unknown"
@@ -26,7 +26,6 @@ class ProtectionRule:
 _STRICT_REASONS = {
     # Android framework, user interface, settings and package/permission control.
     "android": "Framework Android central.",
-    "androidhnext": "Composant système HONOR/Android dont le rôle exact n'est pas isolé.",
     "com.android.systemui": "Interface système Android.",
     "com.android.settings": "Paramètres système.",
     "com.google.android.permissioncontroller": "Gestionnaire des permissions Android.",
@@ -81,6 +80,7 @@ _STRICT_REASONS = {
 }
 
 _PREVENTIVE_REASONS = {
+    "androidhnext": "Composant système HONOR/Android dont le rôle exact n'est pas isolé.",
     "com.hihonor.android.launcher": "Lanceur et écran d'accueil HONOR.",
     "com.hihonor.camera": "Application et fonctions appareil photo.",
     "com.hihonor.dsdscardmanager": "Gestion double SIM.",
