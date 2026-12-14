@@ -21,7 +21,7 @@ class FakeAdb:
         if command == ("am", "get-current-user"):
             return "10"
         if command == ("pm", "list", "packages", "--user", "10"):
-            return "package:com.android.settings\\npackage:com.example.userapp"
+            return "package:com.android.settings\npackage:com.example.userapp"
         if command == ("pm", "list", "packages", "-3", "--user", "10"):
             return "package:com.example.userapp"
         if command == ("pm", "list", "packages", "-s", "--user", "10"):
