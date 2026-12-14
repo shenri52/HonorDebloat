@@ -1,17 +1,74 @@
 """Small, timeout-bound ADB wrapper. Commands are passed as argument lists."""
 from __future__ import annotations
+
+import os
 import shutil
 import subprocess
+from pathlib import Path
 from typing import Sequence
+
 
 class AdbError(RuntimeError):
     """Raised when ADB is missing, unavailable, or returns an unexpected result."""
 
+
+def _find_adb(executable: str | None = None) -> str | None:
+    """Find ADB in PATH, Android SDK locations, or common Windows install folders.
+
+    An explicitly supplied path is authoritative: if it is invalid, do not silently
+    fall back to a different ADB installation.
+    """
+    if executable:
+        located = shutil.which(executable)
+        if located:
+            return located
+        candidate = Path(executable).expanduser()
+        return str(candidate) if candidate.is_file() else None
+
+    located = shutil.which("adb")
+    if located:
+        return located
+
+    env = os.environ
+    roots = []
+    for key in ("ANDROID_HOME", "ANDROID_SDK_ROOT"):
+        value = env.get(key)
+        if value:
+            roots.append(Path(value).expanduser())
+
+    candidates = []
+    for root in roots:
+        candidates.extend((root / "platform-tools" / "adb.exe",
+                           root / "platform-tools" / "adb"))
+    local_app_data = env.get("LOCALAPPDATA")
+    if local_app_data:
+        sdk = Path(local_app_data) / "Android" / "Sdk" / "platform-tools"
+        candidates.extend((sdk / "adb.exe", sdk / "adb"))
+
+    home = Path.home()
+    cwd = Path.cwd()
+    for folder in (home / "platform-tools", cwd / "platform-tools",
+                   Path("C:/platform-tools")):
+        candidates.extend((folder / "adb.exe", folder / "adb"))
+
+    seen = set()
+    for candidate in candidates:
+        key = str(candidate).casefold()
+        if key not in seen:
+            seen.add(key)
+            if candidate.is_file():
+                return str(candidate)
+    return None
+
+
 class AdbClient:
     def __init__(self, executable: str | None = None, timeout: int = 20):
-        resolved = executable or shutil.which("adb")
+        resolved = _find_adb(executable)
         if not resolved:
-            raise AdbError("adb.exe introuvable. Installe Android Platform-Tools ou indique --adb.")
+            raise AdbError(
+                "adb.exe introuvable. Installe Android Platform-Tools, ajoute "
+                "platform-tools au PATH ou indique --adb."
+            )
         self.executable = resolved
         self.timeout = timeout
 
