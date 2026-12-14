@@ -44,12 +44,27 @@ def disable_package(
     disable_output = adb.shell(
         serial, "pm", "disable-user", "--user", user, package
     )
+    disabled_list = adb.shell(
+        serial, "pm", "list", "packages", "-d", "--user", user
+    )
+    disabled_packages = {
+        line.strip()[len("package:"):]
+        for line in disabled_list.splitlines()
+        if line.strip().startswith("package:")
+    }
+    if package not in disabled_packages:
+        raise AdbError(
+            f"La désactivation de {package} n'a pas été confirmée ; "
+            "le nettoyage du cache n'a pas été exécuté."
+        )
 
     result = {
         "package": package,
         "user_id": int(user),
         "disabled": True,
+        "disabled_verified": True,
         "disable_output": disable_output,
+        "disabled_list_output": disabled_list,
         "cache_status": "not_requested",
         "cache_output": None,
     }
