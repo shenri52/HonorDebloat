@@ -16,7 +16,7 @@ def write_reports(inventory: dict, output_dir: Path):
     json_path.write_text(json.dumps(safe_inventory, ensure_ascii=False, indent=2) + "\n",
                          encoding="utf-8")
     with csv_path.open("w", newline="", encoding="utf-8-sig") as handle:
-        writer = csv.DictWriter(handle, fieldnames=["package", "kind", "enabled", "state", "risk", "selected"])
+        writer = csv.DictWriter(handle, fieldnames=["package", "description", "description_source", "kind", "enabled", "state", "risk", "selected"])
         writer.writeheader()
         writer.writerows(inventory["packages"])
     return json_path, csv_path
