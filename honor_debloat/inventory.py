@@ -1,5 +1,6 @@
 """Read-only package inventory using Android package-manager listing commands."""
 from .adb import AdbClient, AdbError
+from .descriptions import describe_package
 
 def parse_package_list(output: str) -> set[str]:
     packages = set()
@@ -27,7 +28,10 @@ def collect_inventory(adb: AdbClient, serial: str, device: dict) -> dict:
     for name in sorted(all_packages):
         kind = "user" if name in user_packages else "system" if name in system_packages else "unknown"
         disabled = name in disabled_packages
-        packages.append({"package": name, "kind": kind, "enabled": not disabled,
+        description, description_source = describe_package(name)
+        packages.append({"package": name, "description": description,
+                         "description_source": description_source,
+                         "kind": kind, "enabled": not disabled,
                          "state": "disabled" if disabled else "enabled_or_default",
                          "risk": "unassessed", "selected": False})
     return {"schema_version": 1, "tool": "HonorDebloat", "tool_version": "0.1.0",
