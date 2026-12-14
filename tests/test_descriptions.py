@@ -63,6 +63,7 @@ class PackageDescriptionTests(unittest.TestCase):
             "com.hihonor.medialibrary",
             "com.hihonor.mediamaterial",
             "com.hihonor.msdp",
+            "com.hihonor.cooperatedconfig",
         )
         for package in packages:
             with self.subTest(package=package):
