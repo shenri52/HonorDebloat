@@ -29,7 +29,13 @@ def collect_inventory(adb: AdbClient, serial: str, device: dict) -> dict:
         kind = "user" if name in user_packages else "system" if name in system_packages else "unknown"
         disabled = name in disabled_packages
         description, description_source = describe_package(name)
-        packages.append({"package": name, "description": description,
+        packages.append({"package": name,
+                         "app_label": None,
+                         "app_label_source": "not_collected",
+                         "display_name": name,
+                         "display_name_source": "package_id_fallback",
+                         "entry_type": "package",
+                         "description": description,
                          "description_source": description_source,
                          "kind": kind, "enabled": not disabled,
                          "state": "disabled" if disabled else "enabled_or_default",
