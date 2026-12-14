@@ -74,7 +74,7 @@ adb devices
 python main.py
 ~~~
 
-Si ADB n'est pas dans le PATH :
+HonorDebloat recherche automatiquement ADB dans le PATH, dans les emplacements du SDK Android définis par ANDROID_HOME / ANDROID_SDK_ROOT, dans %LOCALAPPDATA%\\Android\\Sdk\\platform-tools, dans un dossier platform-tools près du projet ou du profil Windows, ainsi que dans C:\\platform-tools. Si ADB est installé ailleurs, indique son chemin :
 
 ~~~powershell
 python main.py --adb "C:\Android\platform-tools\adb.exe"
@@ -88,7 +88,7 @@ python main.py --serial "SERIAL_ADB"
 
 Les rapports sont créés dans le dossier local `reports` au format JSON et CSV. Le numéro de série sert uniquement à cibler l'appareil pendant la session et n'est pas exporté. Le dossier de rapports est exclu de Git.
 
-Le prototype détecte l'utilisateur Android courant et inventorie ses packages. Les niveaux de risque restent `unassessed` et aucun package n'est sélectionné automatiquement. Une configuration différente du firmware cible est signalée comme non vérifiée ; l'inventaire en lecture seule reste possible.
+Le prototype détecte l'utilisateur Android courant et inventorie ses packages. Les niveaux de risque restent `unassessed` et aucun package n'est sélectionné automatiquement. Une configuration différente du firmware cible est signalée comme non vérifiée ; l'inventaire en lecture seule reste possible. La correspondance exacte du modèle, d'Android et du build identifie uniquement la configuration logicielle : elle ne valide pas la sûreté individuelle des packages. Les risques restent non évalués tant qu'ils n'ont pas été documentés et vérifiés.
 
 Tests unitaires :
 
@@ -96,7 +96,7 @@ Tests unitaires :
 python -m unittest discover -s tests -v
 ~~~
 
-Ces tests couvrent le parsing de la sortie du gestionnaire de paquets. Ils ne constituent pas une validation sur appareil réel.
+Les tests unitaires couvrent le parsing des packages, la reconnaissance stricte du build, les garde-fous du module d'action, la recherche automatique d'ADB et les exports JSON/CSV. Ils ne constituent pas une validation sur appareil réel.
 
 Un premier module interne d'actions est également en préparation. Il contient une primitive de désactivation qui n'est pas encore exposée par l'interface ni appelée par `main.py`. Après une désactivation, le nettoyage du cache n'est tenté que si la sortie de `adb shell pm help` annonce explicitement l'option `--cache-only`. Si cette capacité n'est pas annoncée ou ne peut pas être vérifiée, le nettoyage est ignoré.
 
