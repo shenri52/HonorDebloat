@@ -188,6 +188,13 @@ PACKAGE_DESCRIPTIONS = {
     "com.hihonor.synergy": "Service HONOR nommé Synergy, associé à des fonctions de coopération ou de synchronisation entre services et appareils ; périmètre exact à confirmer.",
     "com.hihonor.trustcircle": "Service HONOR d'établissement ou de gestion de relations de confiance entre appareils et services d'authentification.",
     
+    # Additional HONOR components identified from package names and cross-device references
+    "com.hihonor.brain": "HihonorSmart : service HONOR associé à la recherche globale, aux suggestions et à certaines fonctions intelligentes de l'écosystème.",
+    "com.hihonor.carrierlocation": "Service HONOR de localisation réseau utilisant des informations liées à l'opérateur mobile (Network Provider Location Services).",
+    "com.hihonor.medialibrary": "Bibliothèque média HONOR : fournisseur de données et de métadonnées pour les photos, vidéos et autres médias ; utilisée par des fonctions de galerie et d'analyse multimédia.",
+    "com.hihonor.mediamaterial": "Composant HONOR HnMediaMaterial associé à des ressources ou contenus multimédias ; rôle précis non confirmé pour le firmware cible.",
+    "com.hihonor.msdp": "HONOR Multimodal Sensor Data Platform : plateforme de services et de données provenant de plusieurs capteurs de l'appareil.",
+    
     # Qualcomm platform services
     "com.qti.dpmserviceapp": "Service Qualcomm de gestion de l'alimentation et des performances de l'appareil.",
     "com.qti.qcc": "Composant Qualcomm dont le rôle exact dépend de l'intégration constructeur.",
