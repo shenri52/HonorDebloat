@@ -37,8 +37,10 @@ HonorDebloat est un projet indépendant qui vise à inventorier les applications
 Lorsque Android l'autorise, l'outil utilisera une commande équivalente à :
 
 ~~~bash
-adb shell pm uninstall --user 0 NOM.DU.PAQUET
+adb shell pm uninstall --user ID_UTILISATEUR_COURANT NOM.DU.PAQUET
 ~~~
+
+Cette commande est un exemple de conception uniquement. L'identifiant numérique doit être celui de l'utilisateur Android détecté sur l'appareil ; ne pas supposer qu'il vaut 0. Cette action n'est pas disponible dans le prototype actuel.
 
 Cette commande retire l'application pour l'utilisateur Android 0. Pour une application préinstallée, elle ne supprime généralement pas l'APK de la partition système : elle peut donc souvent être réinstallée pour l'utilisateur. Cela dépend toutefois du paquet et du firmware.
 
@@ -47,14 +49,18 @@ Cette commande retire l'application pour l'utilisateur Android 0. Pour une appli
 La désactivation conserve l'application sur l'appareil, mais empêche son exécution pour l'utilisateur concerné :
 
 ~~~bash
-adb shell pm disable-user --user 0 NOM.DU.PAQUET
+adb shell pm disable-user --user ID_UTILISATEUR_COURANT NOM.DU.PAQUET
 ~~~
 
-Pour la réactiver :
+Cette commande est un exemple de conception uniquement. L'identifiant numérique doit être celui de l'utilisateur Android détecté sur l'appareil ; ne pas supposer qu'il vaut 0. Cette action n'est pas disponible dans le prototype actuel.
+
+Pour la réactiver, une future version devra cibler explicitement le même utilisateur Android :
 
 ~~~bash
-adb shell pm enable NOM.DU.PAQUET
+adb shell pm enable --user ID_UTILISATEUR_COURANT NOM.DU.PAQUET
 ~~~
+
+Cette commande est également illustrative et n'est pas exécutée par le prototype actuel.
 
 La désactivation sera généralement le choix à privilégier pour tester l'impact d'une application avant d'envisager de la désinstaller.
 
@@ -191,62 +197,24 @@ Le téléphone doit apparaître avec l'état device. Si l'état est unauthorized
 1. Lancer HonorDebloat.
 2. Vérifier le modèle et les versions détectés.
 3. Lancer une **analyse sans modification**.
-4. Examiner le nom, l'identifiant du paquet, la description, le niveau de risque et les conséquences connues.
-5. Ne sélectionner que les applications dont le rôle est compris.
+4. Examiner le nom, l'identifiant du paquet et la description. Le niveau de risque reste « non évalué » tant qu'une analyse documentée n'a pas été réalisée.
+5. Exporter et conserver les rapports localement si nécessaire. Les noms de packages peuvent révéler des informations sur les applications installées : ne pas publier l'inventaire sans l'avoir vérifié.
 
-**L'analyse ne doit ni désinstaller ni désactiver quoi que ce soit.**
+**Dans le prototype actuel, il n'existe pas encore d'interface de sélection ni de classification de risque validée. L'analyse ne désinstalle, ne désactive et ne modifie rien.**
 
-### Étape 5 — Choisir une action
+### Étapes 5 à 7 — Actions non disponibles dans le prototype
 
-Pour chaque application sélectionnée, choisir explicitement :
+La sélection d'applications, la désinstallation, la désactivation, la restauration et la vérification après action ne sont pas encore implémentées dans la version actuelle. Aucune commande de modification ne doit être lancée manuellement en suivant ce guide.
 
-- **Désinstaller pour l'utilisateur courant**, si Android l'autorise et si le choix est compris ;
-- **Désactiver**, pour conserver l'application tout en empêchant son exécution.
-
-Relire le récapitulatif : nom, identifiant du paquet, action et avertissement associé. Confirmer ensuite l'opération. Les applications protégées doivent rester bloquées.
-
-### Étape 6 — Vérifier le téléphone
-
-Après le nettoyage :
-
-1. Redémarrer le téléphone si l'outil le recommande.
-2. Tester les appels, SMS, Wi-Fi, données mobiles, Bluetooth, appareil photo, notifications, Play Store, compte HONOR et applications importantes.
-3. En cas de dysfonctionnement, restaurer en priorité la dernière application modifiée.
-4. Conserver le rapport de session.
-
-### Étape 7 — Terminer proprement
-
-1. Fermer HonorDebloat.
-2. Débrancher le câble USB.
-3. Désactiver le débogage USB dans les options développeur si tu n'en as plus besoin.
-4. Conserver les sauvegardes et journaux dans un endroit sûr.
+Lorsque ces fonctions seront développées, cette section sera remplacée par une procédure testée, incluant la protection des composants essentiels, une confirmation explicite, la sauvegarde de l'état initial et la restauration.
 
 ## Restauration
 
-### Réinstaller pour l'utilisateur courant
+La restauration n'est pas implémentée dans le prototype actuel, puisqu'aucune action de désinstallation ou de désactivation n'est encore exposée.
 
-Pour une application préinstallée retirée uniquement pour l'utilisateur 0, Android peut permettre :
+À titre documentaire, Android propose des mécanismes tels que `cmd package install-existing` pour rétablir une application préinstallée retirée pour un utilisateur, ou `pm enable` pour réactiver un package désactivé. Leur syntaxe et leur disponibilité doivent être vérifiées sur l'appareil et l'utilisateur Android concernés avant toute future intégration.
 
-~~~bash
-adb shell cmd package install-existing --user 0 NOM.DU.PAQUET
-~~~
-
-Le programme devra vérifier que le paquet existe encore sur l'appareil et contrôler le résultat.
-
-### Réactiver une application
-
-Pour une application désactivée :
-
-~~~bash
-adb shell pm enable NOM.DU.PAQUET
-~~~
-
-### Limites
-
-- Une application installée par l'utilisateur puis désinstallée peut nécessiter une réinstallation depuis sa source habituelle.
-- Une application système réellement supprimée ou un composant modifié par une autre méthode ne peut pas nécessairement être restauré par HonorDebloat.
-- Une mise à jour système ou une réinitialisation peut modifier l'état des applications.
-- Le journal de session n'est pas une sauvegarde complète du téléphone.
+Une future fonction de restauration devra s'appuyer sur un état initial enregistré et vérifier le résultat de chaque commande. Un journal de session ne constitue pas une sauvegarde complète du téléphone.
 
 ## Dépannage
 
