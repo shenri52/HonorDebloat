@@ -20,7 +20,7 @@ Le JSON ne contient que les entrées retournées par `PackageManager`. La future
 
 ## Visibilité des packages
 
-Android 11 et versions ultérieures filtrent par défaut les packages visibles par une application. Le manifeste déclare donc `QUERY_ALL_PACKAGES` pour ce petit outil local. Cette visibilité étendue est sensible et soumise aux règles de distribution Google Play ; ce projet est prévu pour une installation locale/sideload, pas pour une publication Play Store.
+Android 11 et versions ultérieures filtrent par défaut les packages visibles par une application. Voir la [documentation Android sur la visibilité des packages](https://developer.android.com/training/package-visibility/declaring) et la [référence PackageManager](https://developer.android.com/reference/android/content/pm/PackageManager#getApplicationLabel(android.content.pm.ApplicationInfo)). Le manifeste déclare donc `QUERY_ALL_PACKAGES` pour ce petit outil local. Cette visibilité étendue est sensible et soumise aux règles de distribution Google Play ; ce projet est prévu pour une installation locale/sideload, pas pour une publication Play Store.
 
 La permission n'est pas une autorisation d'accéder aux données internes des autres applications : le compagnon ne lit que les métadonnées de libellé et le nom de package exposés par `PackageManager`.
 
