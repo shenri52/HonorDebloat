@@ -74,7 +74,7 @@ adb devices
 python main.py
 ~~~
 
-HonorDebloat recherche automatiquement ADB dans le PATH, dans les emplacements du SDK Android définis par ANDROID_HOME / ANDROID_SDK_ROOT, dans %LOCALAPPDATA%\\Android\\Sdk\\platform-tools, dans un dossier platform-tools près du projet ou du profil Windows, ainsi que dans C:\\platform-tools. Si ADB est installé ailleurs, indique son chemin :
+HonorDebloat recherche automatiquement ADB dans le PATH, dans les emplacements du SDK Android définis par ANDROID_HOME / ANDROID_SDK_ROOT, dans %LOCALAPPDATA%\Android\\Sdk\\platform-tools, dans un dossier platform-tools près du projet ou du profil Windows, ainsi que dans C:\platform-tools. Si ADB est installé ailleurs, indique son chemin :
 
 ~~~powershell
 python main.py --adb "C:\Android\platform-tools\adb.exe"
