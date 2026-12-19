@@ -43,3 +43,11 @@ jobs:
 
       - name: Build debug APK
         run: gradle -p android-label-bridge :app:assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: honor-debloat-label-bridge-debug
+          path: android-label-bridge/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
