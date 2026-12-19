@@ -1,6 +1,7 @@
 name: Android label bridge
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - feature/adb-inventory
