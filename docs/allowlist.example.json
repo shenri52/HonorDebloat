@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "packages": {
+    "com.example.application.examinee": {
+      "actions": ["disable"],
+      "note": "Exemple uniquement : copier ce fichier vers local_data/allowlist.json et y mettre vos propres décisions."
+    }
+  }
+}

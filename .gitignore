@@ -6,3 +6,6 @@ venv/
 reports/*
 !reports/.gitkeep
 *.log
+sessions/
+local_data/
+apk/

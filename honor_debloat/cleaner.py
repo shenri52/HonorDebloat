@@ -1,0 +1,283 @@
+"""Mode « clean » : sélection multiple, aperçu, confirmation, journal, et restauration.
+
+Aucune décision de sécurité n'est prise ici : chaque action passe par les fonctions de
+`actions`, qui appliquent la politique de protection et vérifient le résultat.
+"""
+from __future__ import annotations
+
+import re
+
+from .actions import (
+    disable_package,
+    package_state,
+    restore_to_state,
+    uninstall_package,
+)
+from .adb import AdbError
+from .protection import is_action_blocked
+from .session import Session, SessionError
+
+ACTION_LABELS = {
+    "disable": "DÉSACTIVER",
+    "uninstall": "DÉSINSTALLER (utilisateur courant)",
+}
+_LETTER_TO_ACTION = {"d": "disable", "u": "uninstall"}
+_SELECTION_RE = re.compile(r"^(\d+)(?:-(\d+))?([du])$", re.IGNORECASE)
+
+
+class SelectionError(ValueError):
+    """Sélection saisie invalide ou action non proposée."""
+
+
+def offered_actions(entry: dict, allowlist) -> list[str]:
+    """Actions proposables pour un package de l'inventaire (jamais de décision implicite)."""
+    package = entry["package"]
+    actions = []
+    for action in ("disable", "uninstall"):
+        if is_action_blocked(package, action, allowlist):
+            continue
+        if action == "disable" and entry.get("enabled") is False:
+            continue  # déjà désactivé
+        if action == "uninstall" and entry.get("kind") != "system":
+            # Une application installée par l'utilisateur ne peut pas être ramenée par
+            # `install-existing` : la désinstaller détruirait ses données sans retour.
+            continue
+        actions.append(action)
+    return actions
+
+
+def eligible_rows(inventory: dict, allowlist, notes: dict | None = None) -> list[dict]:
+    notes = notes or {}
+    rows = []
+    for entry in inventory.get("packages", []):
+        actions = offered_actions(entry, allowlist)
+        if not actions:
+            continue
+        rows.append({
+            "package": entry["package"],
+            "name": entry.get("display_name") or entry["package"],
+            "kind": entry.get("kind"),
+            "enabled": entry.get("enabled", True),
+            "description": entry.get("description") or "",
+            "note": notes.get(entry["package"], ""),
+            "actions": actions,
+        })
+    return sorted(rows, key=lambda r: r["package"])
+
+
+def parse_selection(text: str, rows: list[dict]) -> list[tuple[dict, str]]:
+    """« 3d 5u 7-9d » -> [(ligne, action)] ; le dernier choix pour un package l'emporte."""
+    chosen: dict[int, str] = {}
+    for token in text.split():
+        match = _SELECTION_RE.match(token)
+        if not match:
+            raise SelectionError(f"Sélection invalide : « {token} » (exemples : 3d, 5u, 7-9d).")
+        start = int(match.group(1))
+        end = int(match.group(2) or match.group(1))
+        action = _LETTER_TO_ACTION[match.group(3).lower()]
+        if start < 1 or end > len(rows) or start > end:
+            raise SelectionError(f"Numéro hors de la liste : « {token} ».")
+        for number in range(start, end + 1):
+            if action not in rows[number - 1]["actions"]:
+                raise SelectionError(
+                    f"{ACTION_LABELS[action].split(' ')[0].capitalize()} non proposée pour "
+                    f"{rows[number - 1]['package']} (n°{number})."
+                )
+            chosen[number] = action
+    return [(rows[number - 1], action) for number, action in sorted(chosen.items())]
+
+
+def _confirmation_phrase(count: int) -> str:
+    return f"CONFIRMER {count} ACTION{'S' if count > 1 else ''}"
+
+
+def _compatible(device: dict, print_fn) -> bool:
+    compatibility = device["compatibility"]
+    print_fn(f"Compatibilité : {compatibility['status']}")
+    print_fn(compatibility["message"])
+    if compatibility["status"] != "compatible_exact":
+        print_fn(
+            "\nActions refusées : le profil exact du téléphone cible n'est pas confirmé."
+        )
+        return False
+    return True
+
+
+def run_clean_mode(
+    adb,
+    serial: str,
+    device: dict,
+    inventory: dict,
+    allowlist,
+    sessions_dir,
+    *,
+    notes: dict | None = None,
+    dry_run: bool = False,
+    clear_cache: bool = True,
+    input_fn=input,
+    print_fn=print,
+) -> int:
+    print_fn("\n===== MODE NETTOYAGE (sélection multiple) =====")
+    if not _compatible(device, print_fn):
+        return 2
+
+    rows = eligible_rows(inventory, allowlist, notes)
+    if not rows:
+        print_fn(
+            "\nAucun package n'est autorisé. Rien n'est proposé tant que vous n'avez pas "
+            "examiné une application et l'avoir ajoutée à votre liste d'autorisation "
+            "(voir docs/allowlist.example.json). Aucune modification effectuée."
+        )
+        return 0
+
+    print_fn("\nPackages que vous avez autorisés :")
+    for number, row in enumerate(rows, start=1):
+        state = "" if row["enabled"] else " [désactivé]"
+        print_fn(f"  {number:3}. {row['name']}{state}")
+        ident = f"{row['package']}  — " if row["name"] != row["package"] else ""
+        print_fn(f"       {ident}actions : {', '.join(row['actions'])}")
+        if row["description"]:
+            print_fn(f"       {row['description']}")
+        if row["note"]:
+            print_fn(f"       Note : {row['note']}")
+
+    print_fn(
+        "\nSaisissez vos choix : 3d = désactiver le n°3, 5u = désinstaller le n°5 "
+        "(utilisateur courant), 7-9d = une plage. Entrée vide ou Q = quitter."
+    )
+    answer = input_fn("Sélection : ").strip()
+    if not answer or answer.lower() == "q":
+        print_fn("Aucune action demandée.")
+        return 0
+    try:
+        plan = parse_selection(answer, rows)
+    except SelectionError as exc:
+        print_fn(f"\n{exc}\nAucune action exécutée.")
+        return 1
+
+    print_fn("\n===== APERÇU =====")
+    for row, action in plan:
+        print_fn(f"  {ACTION_LABELS[action]} : {row['package']}")
+    print_fn(
+        "\nCette liste sera appliquée dans l'ordre ; elle s'arrête à la première erreur. "
+        "L'état d'origine de chaque package est enregistré pour permettre la restauration."
+    )
+    if dry_run:
+        print_fn("\n--dry-run : aucune modification effectuée.")
+        return 0
+
+    phrase = _confirmation_phrase(len(plan))
+    if input_fn(f"\nTapez exactement {phrase} pour continuer : ").strip() != phrase:
+        print_fn("Confirmation incorrecte. Aucune action exécutée.")
+        return 0
+
+    user_id = inventory["android_user_id"]
+    session = Session.create(sessions_dir, device, inventory)
+    failures = 0
+    for index, (row, action) in enumerate(plan):
+        package = row["package"]
+        entry = {"package": package, "action": action, "user_id": user_id}
+        try:
+            entry["before"] = package_state(adb, serial, user_id, package)
+            operation = disable_package if action == "disable" else uninstall_package
+            kwargs = {"allowlist": allowlist}
+            if action == "disable":
+                kwargs["clear_cache"] = clear_cache
+            result = operation(adb, serial, user_id, package, **kwargs)
+            entry.update(
+                ok=True,
+                after=package_state(adb, serial, user_id, package),
+                cache_status=result.get("cache_status"),
+            )
+            print_fn(f"  ✔ {ACTION_LABELS[action]} : {package}")
+        except (AdbError, PermissionError, ValueError) as exc:
+            failures += 1
+            entry.update(ok=False, error=str(exc))
+            try:
+                entry["after"] = package_state(adb, serial, user_id, package)
+            except (AdbError, ValueError):
+                entry["after"] = None
+            print_fn(f"  ✘ {ACTION_LABELS[action]} : {package} — {exc}")
+        session.log(**entry)
+        if failures:
+            skipped = len(plan) - index - 1
+            if skipped:
+                print_fn(f"  {skipped} action(s) suivante(s) non exécutée(s).")
+            break
+
+    print_fn(f"\nSession enregistrée : {session.path}")
+    print_fn(
+        "Redémarrez si nécessaire, puis testez appels, SMS, données mobiles, Wi-Fi, "
+        "appareil photo, notifications et Play Store."
+    )
+    print_fn(f'Pour annuler : python main.py --restore-session "{session.path}"')
+    return 1 if failures else 0
+
+
+def run_restore_mode(
+    adb,
+    serial: str,
+    device: dict,
+    inventory: dict,
+    session_path,
+    *,
+    only: list[str] | None = None,
+    dry_run: bool = False,
+    input_fn=input,
+    print_fn=print,
+) -> int:
+    print_fn("\n===== RESTAURATION DEPUIS UNE SESSION =====")
+    try:
+        session = Session.load(session_path)
+        meta = session.meta
+        targets = session.original_states()
+    except SessionError as exc:
+        print_fn(f"Erreur session : {exc}")
+        return 1
+
+    saved = meta["device"]
+    if saved.get("model") != device.get("model") or saved.get("build") != device.get("build"):
+        print_fn(
+            f"Restauration refusée : la session vient de {saved.get('model')} / "
+            f"{saved.get('build')}, l'appareil connecté est {device.get('model')} / "
+            f"{device.get('build')}."
+        )
+        return 2
+    if meta.get("android_user_id") != inventory["android_user_id"]:
+        print_fn("Restauration refusée : l'utilisateur Android courant a changé.")
+        return 2
+
+    if only:
+        targets = {pkg: state for pkg, state in targets.items() if pkg in only}
+    if not targets:
+        print_fn("Rien à restaurer.")
+        return 0
+
+    print_fn("Packages qui seront ramenés à leur état d'origine :")
+    for package, state in targets.items():
+        label = "activé" if state["enabled"] else "désactivé"
+        print_fn(f"  - {package} (installé, {label})")
+    if dry_run:
+        print_fn("\n--dry-run : aucune modification effectuée.")
+        return 0
+
+    phrase = f"CONFIRMER RESTAURER {len(targets)}"
+    if input_fn(f"\nTapez exactement {phrase} pour continuer : ").strip() != phrase:
+        print_fn("Confirmation incorrecte. Aucune action exécutée.")
+        return 0
+
+    user_id = inventory["android_user_id"]
+    failures = 0
+    for package, target in reversed(list(targets.items())):
+        entry = {"package": package, "action": "restore_state", "user_id": user_id,
+                 "target": target}
+        try:
+            result = restore_to_state(adb, serial, user_id, package, target)
+            entry.update(ok=True, before=result["before"], after=result["after"])
+            print_fn(f"  ✔ restauré : {package}")
+        except (AdbError, ValueError) as exc:
+            failures += 1
+            entry.update(ok=False, error=str(exc))
+            print_fn(f"  ✘ {package} — {exc}")
+        session.log(**entry)
+    return 1 if failures else 0

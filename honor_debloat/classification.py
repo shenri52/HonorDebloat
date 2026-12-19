@@ -1,0 +1,234 @@
+"""Classement des paquets système observés sur le HONOR Magic4 Lite (ANY-LX1).
+
+Classement établi par analyse des noms de paquets et de leur rôle connu. Il n'a PAS été
+validé sur le téléphone : la colonne « confiance » dit à quel point chaque ligne est sûre.
+
+Niveaux :
+  K  À conserver  -> bloqué en dur (traité comme protection préventive, non autorisable).
+  M  Modéré       -> peut retirer une fonction secondaire ; jamais proposé d'office.
+  O  Optionnelle  -> application visible sans danger technique ; selon vos usages.
+  L  Faible       -> invisible ou inutile pour la plupart des usages ; seule proposée.
+"""
+from __future__ import annotations
+
+import csv
+import json
+from pathlib import Path
+
+KEEP, MODERATE, OPTIONAL, LOW = "K", "M", "O", "L"
+TIER_LABELS = {
+    KEEP: "À conserver",
+    MODERATE: "Risque modéré",
+    OPTIONAL: "Application optionnelle",
+    LOW: "Risque faible",
+}
+H, MID = "haute", "moyenne"
+
+# (paquet, niveau, confiance, rôle)
+_ROWS = [
+    # --- Android de base -------------------------------------------------------
+    ("com.android.apps.tag", MODERATE, MID, "Lecture des étiquettes NFC."),
+    ("com.android.backupconfirm", KEEP, H, "Confirmation des sauvegardes système."),
+    ("com.android.bookmarkprovider", LOW, H, "Fournisseur de favoris (déjà désactivé)."),
+    ("com.android.calllogbackup", KEEP, H, "Sauvegarde du journal d'appels."),
+    ("com.android.cellbroadcastreceiver.overlay", KEEP, H, "Overlay des alertes d'urgence."),
+    ("com.android.chrome", OPTIONAL, H, "Navigateur Chrome : à garder si c'est votre seul navigateur."),
+    ("com.android.companiondevicemanager", KEEP, H, "Appairage des appareils associés."),
+    ("com.android.cts.ctsshim", KEEP, H, "Composant de compatibilité Android."),
+    ("com.android.cts.priv.ctsshim", KEEP, H, "Composant de compatibilité Android."),
+    ("com.android.dreams.phototable", LOW, H, "Économiseur d'écran photo (déjà désactivé)."),
+    ("com.android.dynsystem", MODERATE, MID, "Mises à jour système dynamiques."),
+    ("com.android.egg", LOW, H, "Easter egg Android."),
+    ("com.android.fingerprintres.overlay", KEEP, H, "Overlay de ressources système."),
+    ("com.android.frameworkres.overlay", KEEP, H, "Overlay de ressources système."),
+    ("com.android.frameworkreshnext.overlay", KEEP, H, "Overlay de ressources système."),
+    ("com.android.htmlviewer", LOW, H, "Visionneuse de fichiers HTML locaux."),
+    ("com.android.inputdevices", KEEP, H, "Périphériques d'entrée."),
+    ("com.android.internal.systemui.navbar.gestural", KEEP, H, "Barre de navigation par gestes."),
+    ("com.android.internal.systemui.navbar.hide", KEEP, H, "Barre de navigation."),
+    ("com.android.localtransport", KEEP, H, "Transport de sauvegarde local."),
+    ("com.android.managedprovisioning", KEEP, MID, "Provisionnement des profils professionnels."),
+    ("com.android.mtp", KEEP, H, "Transfert de fichiers USB (MTP)."),
+    ("com.android.pacprocessor", KEEP, H, "Traitement des scripts proxy."),
+    ("com.android.printspooler", MODERATE, MID, "Gestion de l'impression."),
+    ("com.android.providers.blockednumber", KEEP, H, "Numéros bloqués."),
+    ("com.android.providers.calendar", KEEP, H, "Données de l'agenda."),
+    ("com.android.providers.contacts", KEEP, H, "Données des contacts."),
+    ("com.android.providers.downloads", KEEP, H, "Gestionnaire de téléchargements."),
+    ("com.android.providers.downloads.ui", KEEP, MID, "Interface des téléchargements."),
+    ("com.android.providers.partnerbookmarks", KEEP, MID, "Favoris partenaires."),
+    ("com.android.providers.userdictionary", KEEP, H, "Dictionnaire utilisateur du clavier."),
+    ("com.android.proxyhandler", KEEP, H, "Gestion du proxy réseau."),
+    ("com.android.sharedstoragebackup", KEEP, H, "Sauvegarde du stockage partagé."),
+    ("com.android.statementservice", KEEP, H, "Vérification des liens d'applications."),
+    ("com.android.systemui.overlay", KEEP, H, "Overlay de l'interface système."),
+    ("com.android.vending", KEEP, H, "Google Play Store."),
+    ("com.android.wallpaper.livepicker", LOW, H, "Fonds d'écran animés (déjà désactivé)."),
+    ("com.android.wallpaperbackup", KEEP, H, "Sauvegarde des fonds d'écran."),
+    ("com.android.wallpapercropper", KEEP, H, "Recadrage des fonds d'écran."),
+    # --- Google ---------------------------------------------------------------
+    ("com.google.android.adservices.api", MODERATE, MID, "Publicité personnalisée (module Google)."),
+    ("com.google.android.apps.accessibility.voiceaccess", OPTIONAL, H, "Voice Access (déjà désactivé)."),
+    ("com.google.android.apps.docs", OPTIONAL, H, "Google Drive."),
+    ("com.google.android.apps.maps", OPTIONAL, H, "Google Maps."),
+    ("com.google.android.apps.messaging", KEEP, MID, "Google Messages : probablement l'application SMS par défaut."),
+    ("com.google.android.apps.photos", OPTIONAL, H, "Google Photos."),
+    ("com.google.android.apps.restore", MODERATE, MID, "Transfert de données (déjà désactivé)."),
+    ("com.google.android.apps.setupwizard.searchselector", KEEP, MID, "Assistant de configuration."),
+    ("com.google.android.apps.tachyon", OPTIONAL, H, "Google Meet (déjà désactivé)."),
+    ("com.google.android.apps.wellbeing", OPTIONAL, H, "Bien-être numérique (déjà désactivé)."),
+    ("com.google.android.apps.youtube.music", OPTIONAL, H, "YouTube Music (déjà désactivé)."),
+    ("com.google.android.appsearch.apk", KEEP, H, "Recherche interne Android."),
+    ("com.google.android.as", MODERATE, MID, "Android System Intelligence (suggestions, réponses intelligentes)."),
+    ("com.google.android.as.oss", MODERATE, MID, "Private Compute Services."),
+    ("com.google.android.cellbroadcastreceiver", KEEP, H, "Alertes d'urgence."),
+    ("com.google.android.cellbroadcastservice", KEEP, H, "Alertes d'urgence."),
+    ("com.google.android.configupdater", KEEP, H, "Mise à jour de configuration système."),
+    ("com.google.android.documentsui", KEEP, H, "Sélecteur de fichiers système."),
+    ("com.google.android.ext.services", KEEP, H, "Services Android étendus."),
+    ("com.google.android.ext.shared", KEEP, H, "Services Android étendus."),
+    ("com.google.android.federatedcompute", MODERATE, MID, "Apprentissage fédéré Google."),
+    ("com.google.android.feedback", LOW, MID, "Envoi de retours à Google."),
+    ("com.google.android.gm", OPTIONAL, H, "Gmail."),
+    ("com.google.android.gms.location.history", MODERATE, MID, "Historique des positions (Chronologie)."),
+    ("com.google.android.gms.supervision", MODERATE, MID, "Contrôle parental (déjà désactivé)."),
+    ("com.google.android.googlequicksearchbox", MODERATE, H, "Application Google : recherche, Assistant, Discover."),
+    ("com.google.android.ims", KEEP, MID, "Services IMS : VoLTE et appels Wi-Fi (déjà désactivé)."),
+    ("com.google.android.marvin.talkback", OPTIONAL, H, "TalkBack, lecteur d'écran (déjà désactivé)."),
+    ("com.google.android.modulemetadata", KEEP, H, "Métadonnées des modules système."),
+    ("com.google.android.ondevicepersonalization.services", MODERATE, MID, "Personnalisation sur l'appareil."),
+    ("com.google.android.onetimeinitializer", KEEP, MID, "Initialisation des services Google."),
+    ("com.google.android.overlay.gmsconfig.asi", KEEP, H, "Overlay de configuration Google."),
+    ("com.google.android.overlay.gmsconfig.common", KEEP, H, "Overlay de configuration Google."),
+    ("com.google.android.overlay.gmsconfig.gsa", KEEP, H, "Overlay de configuration Google."),
+    ("com.google.android.overlay.gmsconfig.photos", KEEP, H, "Overlay de configuration Google."),
+    ("com.google.android.overlay.modules.captiveportallogin.forframework", KEEP, H, "Overlay de modules système."),
+    ("com.google.android.overlay.modules.documentsui", KEEP, H, "Overlay de modules système."),
+    ("com.google.android.overlay.modules.ext.services", KEEP, H, "Overlay de modules système."),
+    ("com.google.android.overlay.modules.modulemetadata.forframework", KEEP, H, "Overlay de modules système."),
+    ("com.google.android.overlay.modules.permissioncontroller", KEEP, H, "Overlay de modules système."),
+    ("com.google.android.overlay.modules.permissioncontroller.forframework", KEEP, H, "Overlay de modules système."),
+    ("com.google.android.partnersetup", KEEP, MID, "Configuration partenaire des services Google."),
+    ("com.google.android.photopicker", KEEP, H, "Sélecteur de photos système."),
+    ("com.google.android.printservice.recommendation", LOW, H, "Recommandations de services d'impression."),
+    ("com.google.android.projection.gearhead", OPTIONAL, MID, "Android Auto."),
+    ("com.google.android.providers.media.module", KEEP, H, "Bibliothèque multimédia du système."),
+    ("com.google.android.safetycenter.resources", KEEP, H, "Ressources du centre de sécurité."),
+    ("com.google.android.sdksandbox", MODERATE, MID, "Environnement d'exécution des SDK publicitaires."),
+    ("com.google.android.syncadapters.calendar", MODERATE, MID, "Synchronisation Google Agenda (déjà désactivé)."),
+    ("com.google.android.tts", MODERATE, MID, "Synthèse vocale Google (Maps, lecteur d'écran)."),
+    ("com.google.android.videos", OPTIONAL, H, "Google TV (déjà désactivé)."),
+    ("com.google.android.youtube", OPTIONAL, H, "YouTube (déjà désactivé)."),
+    ("com.google.mainline.adservices", MODERATE, MID, "Module publicitaire Google."),
+    ("com.google.mainline.telemetry", MODERATE, MID, "Télémétrie des modules Google."),
+    # --- HONOR ----------------------------------------------------------------
+    ("com.hihonor.HnMultiScreenShot", MODERATE, MID, "Capture d'écran multi-fenêtres."),
+    ("com.hihonor.aipluginengine", MODERATE, MID, "Moteur de plugins d'intelligence artificielle."),
+    ("com.hihonor.airlink", MODERATE, MID, "Partage AirLink."),
+    ("com.hihonor.android.FloatTasks", MODERATE, MID, "Tâches flottantes."),
+    ("com.hihonor.android.chr", MODERATE, MID, "Rapports de diagnostic."),
+    ("com.hihonor.android.instantshare", MODERATE, MID, "Partage rapide entre appareils."),
+    ("com.hihonor.android.magicx.media.audioengine", KEEP, MID, "Moteur audio."),
+    ("com.hihonor.android.mirrorshare", MODERATE, MID, "Duplication d'écran."),
+    ("com.hihonor.android.projectmenu", MODERATE, MID, "Projection d'écran."),
+    ("com.hihonor.android.thememanager", MODERATE, MID, "Thèmes (déjà désactivé)."),
+    ("com.hihonor.android.upgradeguide", LOW, MID, "Guide affiché après une mise à jour."),
+    ("com.hihonor.assetsync", KEEP, MID, "Synchronisation de ressources système."),
+    ("com.hihonor.assistant", MODERATE, MID, "Assistant HONOR (déjà désactivé)."),
+    ("com.hihonor.audioaccessorymanager", MODERATE, MID, "Accessoires audio."),
+    ("com.hihonor.autoinstallapkfrommcc", MODERATE, MID, "Installation automatique d'applications selon l'opérateur."),
+    ("com.hihonor.awareness", KEEP, MID, "Détection du contexte d'utilisation."),
+    ("com.hihonor.behaviorauth", KEEP, MID, "Authentification comportementale."),
+    ("com.hihonor.brain", MODERATE, MID, "Suggestions intelligentes."),
+    ("com.hihonor.browserhomepage", MODERATE, MID, "Page d'accueil du navigateur HONOR."),
+    ("com.hihonor.calculator", OPTIONAL, H, "Calculatrice."),
+    ("com.hihonor.calendar", OPTIONAL, H, "Agenda HONOR (déjà désactivé)."),
+    ("com.hihonor.carrierlocation", KEEP, MID, "Localisation liée à l'opérateur."),
+    ("com.hihonor.contacts", MODERATE, MID, "Contacts HONOR (déjà désactivé)."),
+    ("com.hihonor.contacts.sync", KEEP, MID, "Synchronisation des contacts."),
+    ("com.hihonor.cooperatedconfig", KEEP, MID, "Configuration coopérative système."),
+    ("com.hihonor.deskclock", MODERATE, H, "Horloge et alarmes : essentielle sauf autre application d'alarme."),
+    ("com.hihonor.detectrepair", KEEP, MID, "Détection et réparation système."),
+    ("com.hihonor.filemanager", OPTIONAL, H, "Gestionnaire de fichiers HONOR."),
+    ("com.hihonor.game.kitserver", MODERATE, MID, "Services de jeu."),
+    ("com.hihonor.gameassistant", OPTIONAL, MID, "Assistant de jeu."),
+    ("com.hihonor.hndockbar", MODERATE, MID, "Barre latérale."),
+    ("com.hihonor.hnmediagraph", KEEP, MID, "Pipeline multimédia."),
+    ("com.hihonor.hnpanpayservice", MODERATE, MID, "Service de paiement HONOR."),
+    ("com.hihonor.hnstartupguide", MODERATE, MID, "Guide de démarrage."),
+    ("com.hihonor.iconnect", MODERATE, MID, "Connexion entre appareils."),
+    ("com.hihonor.id", KEEP, MID, "Compte HONOR ID."),
+    ("com.hihonor.imedia.sws", KEEP, MID, "Effets sonores."),
+    ("com.hihonor.koBackup", MODERATE, MID, "Sauvegarde HONOR."),
+    ("com.hihonor.lbs", KEEP, MID, "Services de localisation HONOR."),
+    ("com.hihonor.lens", MODERATE, MID, "HONOR Lens."),
+    ("com.hihonor.linktowindowsservice", LOW, MID, "Liaison avec Windows."),
+    ("com.hihonor.magazine", MODERATE, MID, "Magazine de l'écran de verrouillage."),
+    ("com.hihonor.medialibrary", KEEP, MID, "Bibliothèque multimédia HONOR."),
+    ("com.hihonor.mediamaterial", MODERATE, MID, "Ressources de montage vidéo."),
+    ("com.hihonor.mmitest", LOW, H, "Outil de test en usine."),
+    ("com.hihonor.motionservice", KEEP, MID, "Gestes et mouvements."),
+    ("com.hihonor.msdp", KEEP, MID, "Plateforme de détection de contexte."),
+    ("com.hihonor.nearby", MODERATE, MID, "Appareils à proximité."),
+    ("com.hihonor.numberidentity", MODERATE, MID, "Identification des numéros appelants."),
+    ("com.hihonor.ouc", KEEP, H, "Mises à jour système (OTA)."),
+    ("com.hihonor.pcassistant", LOW, MID, "Assistant PC."),
+    ("com.hihonor.photos", KEEP, MID, "Galerie HONOR, liée à l'appareil photo."),
+    ("com.hihonor.printservice", LOW, MID, "Service d'impression HONOR."),
+    ("com.hihonor.remotepassword", KEEP, MID, "Mot de passe à distance."),
+    ("com.hihonor.screenrecorder", OPTIONAL, H, "Enregistreur d'écran."),
+    ("com.hihonor.search", KEEP, MID, "Recherche système HONOR."),
+    ("com.hihonor.searchservice", KEEP, MID, "Service de recherche HONOR."),
+    ("com.hihonor.smartshot", KEEP, H, "Captures d'écran."),
+    ("com.hihonor.systemappsupdater", KEEP, MID, "Mises à jour des applications système."),
+    ("com.hihonor.videoeditor", OPTIONAL, MID, "Éditeur vidéo (déjà désactivé)."),
+    # --- Tiers ----------------------------------------------------------------
+    ("com.microsoftsdk.crossdeviceservicebroker", LOW, MID, "Liaison Microsoft « Link to Windows »."),
+    ("com.swiftkey.swiftkeyconfigurator", MODERATE, MID, "Configuration du clavier SwiftKey."),
+    ("com.touchtype.swiftkey", MODERATE, H, "Clavier SwiftKey : ne pas désactiver s'il est votre clavier."),
+]
+
+CLASSIFICATION = {
+    package: {"tier": tier, "confidence": confidence, "role": role}
+    for package, tier, confidence, role in _ROWS
+}
+if len(CLASSIFICATION) != len(_ROWS):
+    raise RuntimeError("Paquet en double dans le classement.")
+
+# Raisons injectées dans protection.py : ces paquets deviennent non autorisables.
+KEEP_REASONS = {
+    package: f"À conserver : {info['role']}"
+    for package, info in CLASSIFICATION.items()
+    if info["tier"] == KEEP
+}
+
+
+def proposed_allowlist(already_disabled: set[str] | None = None) -> dict:
+    """Liste d'autorisation prudente : uniquement le niveau « faible », désactivation seule."""
+    already_disabled = already_disabled or set()
+    packages = {
+        package: {"actions": ["disable"], "note": info["role"]}
+        for package, info in sorted(CLASSIFICATION.items())
+        if info["tier"] == LOW and package not in already_disabled
+        and "déjà désactivé" not in info["role"]
+    }
+    return {"schema_version": 1, "packages": packages}
+
+
+def export(csv_path: Path | str, allowlist_path: Path | str) -> None:
+    order = {KEEP: 3, MODERATE: 2, OPTIONAL: 1, LOW: 0}
+    with open(csv_path, "w", newline="", encoding="utf-8-sig") as handle:
+        writer = csv.writer(handle, delimiter=";")
+        writer.writerow(["niveau", "libelle_niveau", "confiance", "package", "role"])
+        for package, info in sorted(
+            CLASSIFICATION.items(), key=lambda kv: (order[kv[1]["tier"]], kv[0])
+        ):
+            writer.writerow([info["tier"], TIER_LABELS[info["tier"]],
+                             info["confidence"], package, info["role"]])
+    Path(allowlist_path).write_text(
+        json.dumps(proposed_allowlist(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+
+
+if __name__ == "__main__":
+    export("docs/classification_magic4lite.csv", "docs/allowlist.proposition.json")

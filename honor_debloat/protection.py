@@ -9,6 +9,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 
+from .classification import KEEP_REASONS
+
 
 class ProtectionLevel(str, Enum):
     STRICT = "strict"
@@ -126,6 +128,11 @@ def _build_rules() -> dict[str, ProtectionRule]:
         if package in rules:
             raise RuntimeError(f"Package présent dans deux niveaux de protection : {package}")
         rules[package] = ProtectionRule(package, ProtectionLevel.PREVENTIVE, reason)
+    # Paquets classés « à conserver » après analyse de l'inventaire du Magic4 Lite.
+    for package, reason in KEEP_REASONS.items():
+        if package in rules:
+            raise RuntimeError(f"Package présent dans deux niveaux de protection : {package}")
+        rules[package] = ProtectionRule(package, ProtectionLevel.PREVENTIVE, reason)
     return rules
 
 
@@ -144,13 +151,19 @@ def get_protection(package: str) -> ProtectionRule:
     )
 
 
-def is_action_blocked(package: str) -> bool:
+def is_action_blocked(package: str, action: str | None = None, allowlist=None) -> bool:
     """Return whether an action must be blocked for this package.
 
-    All current levels block actions. There is deliberately no allowlist yet.
+    Fail closed: without an allowlist, every level blocks every action.
+    STRICT and PREVENTIVE packages are blocked even if an allowlist names them.
+    An UNKNOWN package is unblocked only when the user's allowlist explicitly
+    contains this exact action for it. There is no built-in allowlist.
     """
-    return get_protection(package).level in {
-        ProtectionLevel.STRICT,
-        ProtectionLevel.PREVENTIVE,
-        ProtectionLevel.UNKNOWN,
-    }
+    level = get_protection(package).level
+    if level in {ProtectionLevel.STRICT, ProtectionLevel.PREVENTIVE}:
+        return True
+    if allowlist is not None and action is not None:
+        allowed = allowlist.get(package)
+        if allowed and action in allowed:
+            return False
+    return True

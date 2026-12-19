@@ -51,3 +51,37 @@ class CollectInventoryMetadataTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class PackageClassificationTests(unittest.TestCase):
+    def test_honor_system_package_is_reviewed_as_preinstalled(self):
+        from honor_debloat.inventory import classify_package
+
+        result = classify_package("com.hihonor.test", set(), {"com.hihonor.test"})
+        self.assertEqual(result["kind"], "system")
+        self.assertTrue(result["preinstalled"])
+        self.assertEqual(result["origin"], "preinstalled_system")
+        self.assertEqual(result["debloat_scope"], "honor_preinstalled_review")
+
+    def test_user_installed_package_is_excluded(self):
+        from honor_debloat.inventory import classify_package
+
+        result = classify_package("com.example.app", {"com.example.app"}, set())
+        self.assertFalse(result["preinstalled"])
+        self.assertEqual(result["origin"], "user_installed")
+        self.assertEqual(result["debloat_scope"], "excluded_user_installed")
+
+    def test_android_system_package_is_not_assumed_to_be_honor(self):
+        from honor_debloat.inventory import classify_package
+
+        result = classify_package("com.android.settings", set(), {"com.android.settings"})
+        self.assertTrue(result["preinstalled"])
+        self.assertEqual(result["brand_family"], "unknown")
+        self.assertEqual(result["debloat_scope"], "other_preinstalled_review")
+
+    def test_unknown_package_is_not_eligible(self):
+        from honor_debloat.inventory import classify_package
+
+        result = classify_package("com.example.unknown", set(), set())
+        self.assertIsNone(result["preinstalled"])
+        self.assertEqual(result["origin"], "unknown")
+        self.assertEqual(result["debloat_scope"], "unknown_review")

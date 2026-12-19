@@ -4,7 +4,7 @@
 
 HonorDebloat est un projet indépendant qui vise à inventorier les applications d'un téléphone HONOR, expliquer leur rôle et laisser l'utilisateur choisir celles qu'il souhaite désinstaller pour son compte Android ou simplement désactiver.
 
-> **État du projet : prototype d'inventaire ADB en lecture seule.** La branche de développement contient une première version Python pour Windows 10 : détection ADB, lecture des propriétés du téléphone, inventaire des packages de l'utilisateur Android courant et export JSON/CSV. Cette version ne désinstalle, ne désactive et ne restaure aucune application. Le test sur le HONOR Magic4 Lite réel reste à effectuer.
+> **État du projet : prototype Python, modifications testées uniquement sur appareil simulé.** La branche de développement contient la détection ADB, l'inventaire en lecture seule (JSON/CSV) exécuté sur un téléphone réel, une politique de protection qui refuse par défaut, des actions vérifiées (désactiver, réactiver, désinstaller pour l'utilisateur courant, restaurer), un mode de nettoyage à sélection multiple avec journal de session et une restauration depuis ce journal. **Rien ne peut être désactivé ou désinstallé tant que le package n'est pas dans votre liste d'autorisation** ; le classement fourni (`docs/classification_magic4lite.csv`) est une analyse non validée sur appareil, pas une garantie. Les modifications et la restauration n'ont pas encore été testées sur le HONOR Magic4 Lite réel : ne lancez aucune commande de nettoyage à l'aveugle.
 
 ## Sommaire
 
@@ -104,11 +104,23 @@ python -m unittest discover -s tests -v
 
 Les tests unitaires couvrent le parsing des packages, la reconnaissance stricte du build, les garde-fous du module d'action, la politique de protection, la recherche automatique d'ADB, le catalogue de descriptions et les exports JSON/CSV. Ils ne constituent pas une validation sur appareil réel.
 
-Un module `protection.py` définit une première politique préventive pour des packages présents dans l'inventaire connu : protection stricte, protection préventive ou package non évalué. Les packages non évalués sont bloqués par défaut ; aucun package n'est déclaré sûr. Cette politique est indépendante et n'est pas encore raccordée à `actions.py` : elle ne constitue donc pas encore un garde-fou effectif contre un appel direct à la primitive d'action. Les catégories restent provisoires tant que le firmware exact et les dépendances n'ont pas été validés sur appareil réel.
+Un module `protection.py` définit une première politique préventive pour des packages présents dans l'inventaire connu : protection stricte, protection préventive ou package non évalué. Les packages non évalués sont bloqués par défaut ; aucun package n'est déclaré sûr. Cette politique est appliquée par `actions.py` avant toute désactivation ou désinstallation : un appel direct à ces primitives est refusé (`PermissionError`) pour un package protégé ou non évalué. Seule une entrée explicite de la liste d'autorisation de l'utilisateur peut débloquer un package non évalué, action par action ; un package protégé (strict ou préventif) ne peut jamais être débloqué, même par cette liste. Les catégories restent provisoires tant que le firmware exact et les dépendances n'ont pas été validés sur appareil réel.
 
-Un premier module interne d'actions est également en préparation. Il contient une primitive de désactivation qui n'est pas encore exposée par l'interface ni appelée par `main.py`. Après une désactivation, le nettoyage du cache n'est tenté que si la sortie de `adb shell pm help` annonce explicitement l'option `--cache-only`. Si cette capacité n'est pas annoncée ou ne peut pas être vérifiée, le nettoyage est ignoré.
+Après une désactivation, le nettoyage du cache n'est tenté que si la sortie de `adb shell pm help` annonce explicitement l'option `--cache-only`. Si cette capacité n'est pas annoncée ou ne peut pas être vérifiée, le nettoyage est ignoré.
 
 **Protection des données :** HonorDebloat ne doit jamais remplacer ce nettoyage par `pm clear` sans `--cache-only`, car cette commande efface les données de l'application (comptes, réglages, fichiers et bases locales), pas seulement son cache.
+
+### Modifier, nettoyer et restaurer
+
+Ces modes refusent d'agir si la compatibilité n'est pas `compatible_exact`. Un seul mode peut être choisi à la fois.
+
+1. **Autoriser.** Le classement des 156 packages système non évalués du Magic4 Lite est dans `docs/classification_magic4lite.csv` (niveau, confiance, rôle). Il est issu d'une analyse des noms de packages et **n'est pas validé sur appareil**. Les packages classés « À conserver » (78) sont bloqués en dur et ne peuvent pas être autorisés. Pour démarrer prudemment, copiez `docs/allowlist.proposition.json` (10 packages à risque faible, désactivation seule) vers `local_data/allowlist.json` (dossier exclu de Git), puis ajustez à votre guise (`disable`, `uninstall`). Sans ce fichier, tout reste bloqué.
+2. **Prévisualiser :** `python main.py --clean --dry-run` affiche la sélection et le récapitulatif sans rien modifier.
+3. **Nettoyer :** `python main.py --clean` propose uniquement les packages autorisés. Sélection multiple (`3d` désactive le n°3, `5u` le désinstalle, `7-9d` une plage), récapitulatif, puis phrase de confirmation exacte (`CONFIRMER N ACTIONS`). Les actions sont appliquées dans l'ordre et s'arrêtent à la première erreur. La désinstallation n'est proposée que pour les applications préinstallées : une application installée par l'utilisateur ne peut pas être ramenée par ce programme.
+4. **Restaurer :** `python main.py --restore-session sessions\AAAAMMJJTHHMMSSZ` (option `--package` pour un seul package). Chaque package est ramené à l'état enregistré avant modification : réinstallé pour l'utilisateur, réactivé ou de nouveau désactivé. La session doit venir du même modèle, du même build et du même utilisateur Android. Les données d'une application désinstallée ne sont pas restaurées.
+5. **Action unique :** `python main.py --actions` reste disponible pour un seul package, avec les mêmes garde-fous. Réactiver et restaurer ne sont jamais bloqués par la politique de protection : ils ne font que ramener un package vers son état d'origine.
+
+Chaque session est enregistrée dans `sessions/` (état avant, journal de chaque opération, sans numéro de série) ; ce dossier est exclu de Git. Voir `docs/REVUE_SECURITE.md`.
 
 ## Niveaux de risque et protections
 
@@ -202,13 +214,13 @@ Le téléphone doit apparaître avec l'état device. Si l'état est unauthorized
 4. Examiner le nom, l'identifiant du paquet et la description. Le niveau de risque reste « non évalué » tant qu'une analyse documentée n'a pas été réalisée.
 5. Exporter et conserver les rapports localement si nécessaire. Les noms de packages peuvent révéler des informations sur les applications installées : ne pas publier l'inventaire sans l'avoir vérifié.
 
-**Dans le prototype actuel, il n'existe pas encore d'interface de sélection ni de classification de risque validée. L'analyse ne désinstalle, ne désactive et ne modifie rien.**
+**L'analyse seule (`python main.py`) ne désinstalle, ne désactive et ne modifie rien. La classification de risque n'est pas encore validée : aucun package n'est déclaré sûr.**
 
-### Étapes 5 à 7 — Actions non disponibles dans le prototype
+### Étapes 5 à 7 — Modifier et restaurer (expérimental)
 
-La sélection d'applications, la désinstallation, la désactivation, la restauration et la vérification après action ne sont pas encore implémentées dans la version actuelle. Aucune commande de modification ne doit être lancée manuellement en suivant ce guide.
+Les actions existent mais n'ont pas encore été testées sur le HONOR Magic4 Lite réel. Suivre la section « Modifier, nettoyer et restaurer » ci-dessus : autoriser explicitement un package, prévisualiser avec `--dry-run`, commencer par la désactivation d'une seule application, tester le téléphone, puis restaurer si nécessaire. Aucune commande de modification ne doit être lancée manuellement en suivant ce guide.
 
-Lorsque ces fonctions seront développées, cette section sera remplacée par une procédure testée, incluant la protection des composants essentiels, une confirmation explicite, la sauvegarde de l'état initial et la restauration.
+Cette section sera remplacée par une procédure validée après les tests sur appareil réel.
 
 ## Restauration
 

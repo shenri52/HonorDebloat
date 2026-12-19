@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "packages": {
+    "com.android.egg": {
+      "actions": [
+        "disable"
+      ],
+      "note": "Easter egg Android."
+    },
+    "com.android.htmlviewer": {
+      "actions": [
+        "disable"
+      ],
+      "note": "Visionneuse de fichiers HTML locaux."
+    },
+    "com.google.android.feedback": {
+      "actions": [
+        "disable"
+      ],
+      "note": "Envoi de retours à Google."
+    },
+    "com.google.android.printservice.recommendation": {
+      "actions": [
+        "disable"
+      ],
+      "note": "Recommandations de services d'impression."
+    },
+    "com.hihonor.android.upgradeguide": {
+      "actions": [
+        "disable"
+      ],
+      "note": "Guide affiché après une mise à jour."
+    },
+    "com.hihonor.linktowindowsservice": {
+      "actions": [
+        "disable"
+      ],
+      "note": "Liaison avec Windows."
+    },
+    "com.hihonor.mmitest": {
+      "actions": [
+        "disable"
+      ],
+      "note": "Outil de test en usine."
+    },
+    "com.hihonor.pcassistant": {
+      "actions": [
+        "disable"
+      ],
+      "note": "Assistant PC."
+    },
+    "com.hihonor.printservice": {
+      "actions": [
+        "disable"
+      ],
+      "note": "Service d'impression HONOR."
+    },
+    "com.microsoftsdk.crossdeviceservicebroker": {
+      "actions": [
+        "disable"
+      ],
+      "note": "Liaison Microsoft « Link to Windows »."
+    }
+  }
+}
