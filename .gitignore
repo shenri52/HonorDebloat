@@ -9,3 +9,4 @@ reports/*
 sessions/
 local_data/
 apk/
+*.zip

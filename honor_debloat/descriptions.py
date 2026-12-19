@@ -6,7 +6,13 @@ only and never imply that a package is safe to disable or uninstall.
 HONOR-specific descriptions are cross-checked against community package references
 for HONOR firmware; they are not proof that behavior is identical on every model.
 Android platform roles are based on Android Open Source Project documentation.
+
+When a package has no catalogue entry but was classified in `classification.py`, its
+role is reused with the source "analyse". That text comes from an analysis of package
+names, not from a verified reference, and is marked "(à confirmer)" unless confident.
 """
+
+from .classification import CLASSIFICATION
 
 PACKAGE_DESCRIPTIONS = {
     # Android framework and system applications
@@ -206,6 +212,17 @@ PACKAGE_DESCRIPTIONS = {
     "org.codeaurora.ims": "Service IMS Qualcomm pour les fonctions voix et messagerie sur IP des réseaux mobiles.",
     "vendor.qti.hardware.cacert.server": "Service fournisseur Qualcomm lié aux certificats d'autorité utilisés par des composants matériels.",
     "vendor.qti.iwlan": "Composant fournisseur Qualcomm lié à l'accès réseau IWLAN/Wi-Fi pour la téléphonie.",
+    # Composants protégés complétés après examen de l'inventaire du Magic4 Lite
+    "androidhnext": "Extension du framework Android propre à HONOR : ressources système.",
+    "com.android.hotspot2.osulogin": "Connexion et inscription aux hotspots Wi-Fi Passpoint (Hotspot 2.0).",
+    "com.android.networkstack.overlay": "Overlay de configuration de la pile réseau Android.",
+    "com.android.networkstack.tethering.overlay": "Overlay de configuration du partage de connexion.",
+    "com.android.ons": "Sélection automatique du réseau pour les offres multi-opérateurs (Opportunistic Network Service).",
+    "com.android.shell": "Interpréteur de commandes système, notamment utilisé par ADB.",
+    "com.android.wifi.resources.overlay": "Overlay de ressources du module Wi-Fi.",
+    "com.google.android.captiveportallogin": "Connexion aux portails captifs Wi-Fi (hôtels, cafés, gares).",
+    "com.google.android.connectivity.resources": "Ressources du module de connectivité système.",
+    "com.google.android.packageinstaller.overlay": "Overlay de l'installateur de paquets.",
 }
 
 UNKNOWN_DESCRIPTION = "À identifier : rôle non encore documenté pour cette version du firmware."
@@ -215,4 +232,9 @@ def describe_package(package: str) -> tuple[str, str]:
     description = PACKAGE_DESCRIPTIONS.get(package)
     if description:
         return description, "catalogue"
+    info = CLASSIFICATION.get(package)
+    if info:
+        role = info["role"].replace(" (déjà désactivé)", "").rstrip(".")
+        suffix = "" if info["confidence"] == "haute" else " (à confirmer)"
+        return f"{role}{suffix}.", "analyse"
     return UNKNOWN_DESCRIPTION, "unknown"
