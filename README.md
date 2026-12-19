@@ -40,7 +40,7 @@ Lorsque Android l'autorise, l'outil utilisera une commande équivalente à :
 adb shell pm uninstall --user ID_UTILISATEUR_COURANT NOM.DU.PAQUET
 ~~~
 
-Cette commande est un exemple de conception uniquement. L'identifiant numérique doit être celui de l'utilisateur Android détecté sur l'appareil ; ne pas supposer qu'il vaut 0. Cette action n'est pas disponible dans le prototype actuel.
+Cette commande est celle que le programme exécute (via `--clean` ou `--actions`, uniquement pour les packages de votre liste d'autorisation). L'identifiant numérique est celui de l'utilisateur Android détecté sur l'appareil : il ne vaut pas toujours 0. Son effet n'a pas encore été testé sur le HONOR Magic4 Lite réel.
 
 Cette commande retire l'application pour l'utilisateur Android 0. Pour une application préinstallée, elle ne supprime généralement pas l'APK de la partition système : elle peut donc souvent être réinstallée pour l'utilisateur. Cela dépend toutefois du paquet et du firmware.
 
@@ -52,19 +52,19 @@ La désactivation conserve l'application sur l'appareil, mais empêche son exéc
 adb shell pm disable-user --user ID_UTILISATEUR_COURANT NOM.DU.PAQUET
 ~~~
 
-Cette commande est un exemple de conception uniquement. L'identifiant numérique doit être celui de l'utilisateur Android détecté sur l'appareil ; ne pas supposer qu'il vaut 0. Cette action n'est pas disponible dans le prototype actuel.
+Cette commande est celle que le programme exécute (via `--clean` ou `--actions`, uniquement pour les packages de votre liste d'autorisation). L'identifiant numérique est celui de l'utilisateur Android détecté sur l'appareil : il ne vaut pas toujours 0. Son effet n'a pas encore été testé sur le HONOR Magic4 Lite réel.
 
-Pour la réactiver, une future version devra cibler explicitement le même utilisateur Android :
+Pour la réactiver, il faut cibler explicitement le même utilisateur Android :
 
 ~~~bash
 adb shell pm enable --user ID_UTILISATEUR_COURANT NOM.DU.PAQUET
 ~~~
 
-Cette commande est également illustrative et n'est pas exécutée par le prototype actuel.
+Le programme l'exécute pour restaurer un package désactivé ; vous pouvez aussi la lancer à la main (voir « Restauration »).
 
 La désactivation sera généralement le choix à privilégier pour tester l'impact d'une application avant d'envisager de la désinstaller.
 
-Ces commandes illustrent le principe technique. Il faudra utiliser les commandes générées par la version du programme et vérifier leur résultat.
+Le programme vérifie le résultat de chaque commande en relisant la liste des packages. Préférez-le aux commandes manuelles, sauf en cas de secours.
 
 
 
@@ -224,11 +224,39 @@ Cette section sera remplacée par une procédure validée après les tests sur a
 
 ## Restauration
 
-La restauration n'est pas implémentée dans le prototype actuel, puisqu'aucune action de désinstallation ou de désactivation n'est encore exposée.
+### Avec le programme (recommandé)
 
-À titre documentaire, Android propose des mécanismes tels que `cmd package install-existing` pour rétablir une application préinstallée retirée pour un utilisateur, ou `pm enable` pour réactiver un package désactivé. Leur syntaxe et leur disponibilité doivent être vérifiées sur l'appareil et l'utilisateur Android concernés avant toute future intégration.
+Chaque `python main.py --clean` enregistre une session dans `sessions/` (état d'origine de chaque package et journal des opérations). Exemple avec l'Easter egg Android (`com.android.egg`), le package le plus anodin de la liste proposée :
 
-Une future fonction de restauration devra s'appuyer sur un état initial enregistré et vérifier le résultat de chaque commande. Un journal de session ne constitue pas une sauvegarde complète du téléphone.
+~~~powershell
+python main.py --clean
+# tapez 1d, puis CONFIRMER 1 ACTION
+# le programme affiche : Session enregistrée : sessions\20261219T160000Z
+
+python main.py --restore-session sessions\20261219T160000Z
+# tapez CONFIRMER RESTAURER 1
+~~~
+
+`--dry-run` affiche ce qui serait restauré sans rien modifier, et `--package com.android.egg` limite la restauration à un seul package. La restauration refuse d'agir si le modèle, le build ou l'utilisateur Android ne correspond pas à la session.
+
+### À la main, si le programme ne répond plus
+
+ADB suffit. Commencez par relever l'identifiant de l'utilisateur Android courant (souvent `0`) et remplacez-le dans les commandes suivantes :
+
+~~~powershell
+adb shell am get-current-user
+
+# Réactiver un package désactivé
+adb shell pm enable --user 0 com.android.egg
+
+# Ramener un package retiré pour l'utilisateur
+adb shell cmd package install-existing --user 0 com.android.egg
+
+# Vérifier : liste des packages désactivés (com.android.egg ne doit plus y figurer)
+adb shell pm list packages -d --user 0
+~~~
+
+Ces commandes n'ont pas encore été testées sur le HONOR Magic4 Lite réel. La restauration réinstalle ou réactive un package, mais ne rend pas les données d'une application désinstallée : une session n'est pas une sauvegarde complète du téléphone.
 
 ## Dépannage
 
