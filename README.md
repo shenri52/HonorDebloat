@@ -4,7 +4,7 @@
 
 HonorDebloat est un projet indépendant qui vise à inventorier les applications d'un téléphone HONOR, expliquer leur rôle et laisser l'utilisateur choisir celles qu'il souhaite désinstaller pour son compte Android ou simplement désactiver.
 
-> **État du projet : prototype Python, modifications testées uniquement sur appareil simulé.** La branche de développement contient la détection ADB, l'inventaire en lecture seule (JSON/CSV) exécuté sur un téléphone réel, une politique de protection qui refuse par défaut, des actions vérifiées (désactiver, réactiver, désinstaller pour l'utilisateur courant, restaurer), un mode de nettoyage à sélection multiple avec journal de session et une restauration depuis ce journal. **Rien ne peut être désactivé ou désinstallé tant que le package n'est pas dans votre liste d'autorisation** ; le classement fourni (`docs/classification_magic4lite.csv`) est une analyse non validée sur appareil, pas une garantie. Les modifications et la restauration n'ont pas encore été testées sur le HONOR Magic4 Lite réel : ne lancez aucune commande de nettoyage à l'aveugle.
+> **État du projet : prototype Python. La désactivation et la restauration ont été testées sur un seul package (l'Easter egg Android) d'un HONOR Magic4 Lite réel.** La branche de développement contient la détection ADB, l'inventaire en lecture seule (JSON/CSV) exécuté sur un téléphone réel, une politique de protection qui refuse par défaut, des actions vérifiées (désactiver, réactiver, désinstaller pour l'utilisateur courant, restaurer), un mode de nettoyage à sélection multiple avec journal de session et une restauration depuis ce journal. **Rien ne peut être désactivé ou désinstallé tant que le package n'est pas dans votre liste d'autorisation** ; le classement fourni (`docs/classification_magic4lite.csv`) est une analyse non validée sur appareil, pas une garantie. La désinstallation n'a pas été testée sur appareil réel : utilisez la désactivation, application par application.
 
 ## Sommaire
 
@@ -112,7 +112,7 @@ Après une désactivation, le nettoyage du cache n'est tenté que si la sortie d
 
 ### Modifier, nettoyer et restaurer
 
-Ces modes refusent d'agir si la compatibilité n'est pas `compatible_exact`. Un seul mode peut être choisi à la fois.
+Ces modes refusent d'agir si la compatibilité n'est pas `compatible_exact`. Un seul mode peut être choisi à la fois. Procédure pas à pas : voir « Étapes 5 à 8 — Désactiver une application » dans le guide utilisateur.
 
 1. **Autoriser.** Le classement des 156 packages système non évalués du Magic4 Lite est dans `docs/classification_magic4lite.csv` (niveau, confiance, rôle). Il est issu d'une analyse des noms de packages et **n'est pas validé sur appareil**. Les packages classés « À conserver » (78) sont bloqués en dur et ne peuvent pas être autorisés. Pour démarrer prudemment, copiez `docs/allowlist.proposition.json` (10 packages à risque faible, désactivation seule) vers `local_data/allowlist.json` (dossier exclu de Git), puis ajustez à votre guise (`disable`, `uninstall`). Sans ce fichier, tout reste bloqué.
 2. **Prévisualiser :** `python main.py --clean --dry-run` affiche la sélection et le récapitulatif sans rien modifier.
@@ -216,15 +216,59 @@ Le téléphone doit apparaître avec l'état device. Si l'état est unauthorized
 
 **L'analyse seule (`python main.py`) ne désinstalle, ne désactive et ne modifie rien. La classification de risque n'est pas encore validée : aucun package n'est déclaré sûr.**
 
-### Étapes 5 à 7 — Modifier et restaurer (expérimental)
+### Étapes 5 à 8 — Désactiver une application
 
-Les actions existent mais n'ont pas encore été testées sur le HONOR Magic4 Lite réel. Suivre la section « Modifier, nettoyer et restaurer » ci-dessus : autoriser explicitement un package, prévisualiser avec `--dry-run`, commencer par la désactivation d'une seule application, tester le téléphone, puis restaurer si nécessaire. Aucune commande de modification ne doit être lancée manuellement en suivant ce guide.
+La désactivation empêche une application de s'exécuter sans la supprimer : elle reste sur le téléphone, ne libère pas d'espace et peut être réactivée à tout moment. C'est la seule opération recommandée. Elle a été testée sur un HONOR Magic4 Lite réel (ANY-LX1, build 7.1.0.250(C431E65R2P3)) avec un seul package, l'Easter egg Android (`com.android.egg`) : désactivation puis restauration vérifiées, appels et SMS inclus. La désinstallation (`u`) n'a pas été testée sur appareil réel : ne l'utilisez pas.
 
-Cette section sera remplacée par une procédure validée après les tests sur appareil réel.
+**Étape 5 — Vérifier la compatibilité**
+
+~~~powershell
+python main.py
+~~~
+
+La ligne « Compatibilité » doit afficher `compatible_exact`. Sinon, s'arrêter : le programme refuse d'agir sur un autre modèle ou une autre version.
+
+**Étape 6 — Autoriser les applications à désactiver**
+
+Le programme ne propose que les applications écrites dans `local_data\allowlist.json`. Pour démarrer avec la sélection prudente (applications à risque faible) :
+
+~~~powershell
+copy docs\allowlist.proposition.json local_data\allowlist.json
+~~~
+
+Pour en ajouter, consultez `docs/classification_magic4lite.csv` (niveau, confiance, rôle), puis ajoutez une entrée dans `packages` :
+
+~~~json
+"com.exemple.application": { "actions": ["disable"], "note": "Pourquoi je la désactive" }
+~~~
+
+Ne mettez que `["disable"]`. Les packages classés « À conserver » sont refusés au chargement du fichier. Ce classement vient d'une analyse des noms de packages et n'est pas validé sur appareil : en cas de doute, ne pas ajouter.
+
+**Étape 7 — Désactiver**
+
+~~~powershell
+python main.py --clean --dry-run
+python main.py --clean
+~~~
+
+Le premier ne modifie rien et montre l'aperçu. Avec le second, à « Sélection », tapez `3d` (désactiver le n°3), `1d 4d` ou `2-5d`. Un récapitulatif s'affiche, puis il faut taper exactement la phrase demandée (`CONFIRMER 1 ACTION`, ou `CONFIRMER 3 ACTIONS` pour trois). Le programme s'arrête à la première erreur et affiche le dossier de session (`sessions\...`) : notez-le.
+
+Désactivez une à trois applications à la fois. Après chaque lot, redémarrez et testez pendant quelques jours : appels, SMS, données mobiles, Wi-Fi, appareil photo, notifications, Play Store.
+
+**Étape 8 — Réactiver ou annuler**
+
+~~~powershell
+python main.py --restore-session sessions\NOM-DU-DOSSIER
+python main.py --restore-session sessions\NOM-DU-DOSSIER --package com.android.egg
+~~~
+
+La première commande annule toute la session, la seconde un seul package. Tapez ensuite la phrase demandée (`CONFIRMER RESTAURER 1`). Pour désactiver de nouveau, reprenez l'étape 7. Les commandes manuelles de secours sont dans la section « Restauration ».
 
 ## Restauration
 
 ### Avec le programme (recommandé)
+
+Testé avec succès sur un HONOR Magic4 Lite réel (Easter egg Android).
 
 Chaque `python main.py --clean` enregistre une session dans `sessions/` (état d'origine de chaque package et journal des opérations). Exemple avec l'Easter egg Android (`com.android.egg`), le package le plus anodin de la liste proposée :
 
