@@ -114,7 +114,7 @@ Après une désactivation, le nettoyage du cache n'est tenté que si la sortie d
 
 Ces modes refusent d'agir si la compatibilité n'est pas `compatible_exact`. Un seul mode peut être choisi à la fois. Procédure pas à pas : voir « Étapes 5 à 8 — Désactiver une application » dans le guide utilisateur.
 
-1. **Autoriser.** Le classement des 156 packages système non évalués du Magic4 Lite est dans `docs/classification_magic4lite.csv` (niveau, confiance, rôle). Il est issu d'une analyse des noms de packages et **n'est pas validé sur appareil**. Les packages classés « À conserver » (78) sont bloqués en dur et ne peuvent pas être autorisés. Pour démarrer prudemment, copiez `docs/allowlist.proposition.json` (10 packages à risque faible, désactivation seule) vers `local_data/allowlist.json` (dossier exclu de Git), puis ajustez à votre guise (`disable`, `uninstall`). Sans ce fichier, tout reste bloqué.
+1. **Autoriser.** Le classement des 156 packages système non évalués du Magic4 Lite est dans `docs/classification_magic4lite.csv` (niveau, confiance, rôle, groupe, validé sur appareil, date). Il est issu d'une analyse des noms de packages et **n'est pas validé sur appareil**. Les packages classés « À conserver » (78) sont bloqués en dur et ne peuvent pas être autorisés. Pour démarrer prudemment, copiez `docs/allowlist.proposition.json` (10 packages à risque faible, désactivation seule) vers `local_data/allowlist.json` (dossier exclu de Git), puis ajustez à votre guise (`disable`, `uninstall`). Sans ce fichier, tout reste bloqué.
 2. **Prévisualiser :** `python main.py --clean --dry-run` affiche la sélection et le récapitulatif sans rien modifier.
 3. **Nettoyer :** `python main.py --clean` propose uniquement les packages autorisés. Sélection multiple (`3d` désactive le n°3, `5u` le désinstalle, `7-9d` une plage), récapitulatif, puis phrase de confirmation exacte (`CONFIRMER N ACTIONS`). Les actions sont appliquées dans l'ordre et s'arrêtent à la première erreur. La désinstallation n'est proposée que pour les applications préinstallées : une application installée par l'utilisateur ne peut pas être ramenée par ce programme.
 4. **Restaurer :** `python main.py --restore-session sessions\AAAAMMJJTHHMMSSZ` (option `--package` pour un seul package). Chaque package est ramené à l'état enregistré avant modification : réinstallé pour l'utilisateur, réactivé ou de nouveau désactivé. La session doit venir du même modèle, du même build et du même utilisateur Android. Les données d'une application désinstallée ne sont pas restaurées.
@@ -145,6 +145,15 @@ Une couleur n'est jamais une garantie absolue. Le rôle d'un paquet peut varier 
 - Enregistrement de l'état initial et du résultat de chaque action.
 - Vérification du résultat retourné par ADB.
 - Restauration des opérations prises en charge.
+
+### Confiance, validation sur appareil et groupes
+
+- **Confiance.** Chaque ligne du classement a une confiance « haute » ou « moyenne ». « Moyenne » signifie que le rôle est déduit du nom du package : à tester avec plus de prudence, et pas avant les packages à confiance haute.
+- **Validé sur appareil.** Seul `com.android.egg` l'est à ce jour (désactivé le 2026-12-19). Un package ne reçoit ce statut qu'après désactivation, redémarrage et au moins une journée d'usage normal sans anomalie sur la fonction concernée. Le statut est consigné dans les colonnes `valide_appareil` et `date_validation` du CSV, et dans les champs `verified_on_device` et `verified_date` de `docs/allowlist.proposition.json`.
+- **Informations d'affichage.** Dans `allowlist.proposition.json`, les champs `confidence`, `verified_on_device` et `group` documentent chaque entrée. Ils n'ont aucun effet sur les autorisations : le programme ne lit que `actions` ; les packages « À conserver » restent bloqués quoi qu'indique le fichier.
+- **Groupe Link to Windows.** `com.hihonor.linktowindowsservice`, `com.hihonor.pcassistant` et `com.microsoftsdk.crossdeviceservicebroker` forment un groupe (colonne `groupe` : `link_to_windows`). À désactiver ensemble, ou pas du tout : couper le broker Microsoft en laissant les deux autres actifs peut laisser un raccourci sans service derrière. Si vous utilisez Link to Windows, n'y touchez pas. Pour restaurer, ramenez les trois (`--package` pour chacun, ou toute la session).
+- **Diagnostic.** `com.hihonor.android.chr` (« Rapports de diagnostic », niveau modéré) est volontairement absent de la proposition : son rôle exact n'est pas testé, notamment vis-à-vis de l'historique d'appels.
+- **Choix de prudence.** `com.hihonor.awareness` et `com.hihonor.msdp` (détection du contexte d'utilisation) sont classés « À conserver » avec une confiance moyenne. C'est un choix assumé de stabilité, pas une certitude : il pourra évoluer après des tests sur appareil.
 
 ## Compatibilité
 
@@ -236,7 +245,7 @@ Le programme ne propose que les applications écrites dans `local_data\allowlist
 copy docs\allowlist.proposition.json local_data\allowlist.json
 ~~~
 
-Pour en ajouter, consultez `docs/classification_magic4lite.csv` (niveau, confiance, rôle), puis ajoutez une entrée dans `packages` :
+Pour en ajouter, consultez `docs/classification_magic4lite.csv` (niveau, confiance, rôle, groupe, validé sur appareil), puis ajoutez une entrée dans `packages` :
 
 ~~~json
 "com.exemple.application": { "actions": ["disable"], "note": "Pourquoi je la désactive" }
