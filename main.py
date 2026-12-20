@@ -12,7 +12,13 @@ from honor_debloat.allowlist import (
     load_allowlist,
     load_notes,
 )
-from honor_debloat.cleaner import run_clean_mode, run_restore_mode, uninstall_allowed_for
+from honor_debloat.cleaner import (
+    group_warnings,
+    run_clean_mode,
+    run_restore_mode,
+    uninstall_allowed_for,
+    unverified_warning,
+)
 from honor_debloat.actions import (
     disable_package,
     enable_package,
@@ -233,6 +239,14 @@ def run_action_mode(adb, serial, device, inventory, allowlist=None):
             "\nOpération de récupération : elle n'est pas soumise à la politique "
             "de protection (elle ne fait que ramener le package vers son état d'origine)."
         )
+
+    if action in ("disable", "uninstall"):
+        warnings = [w for w in (unverified_warning(package),) if w]
+        warnings += group_warnings({package}, inventory)
+        if warnings:
+            print("\nAvertissements (rien n'est bloqué, mais lisez-les) :")
+            for warning in warnings:
+                print(f"  ATTENTION : {warning}")
 
     descriptions = {
         "disable": "Désactivation pour l'utilisateur Android courant.",

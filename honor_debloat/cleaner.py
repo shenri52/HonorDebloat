@@ -14,6 +14,7 @@ from .actions import (
     uninstall_package,
 )
 from .adb import AdbError
+from .classification import CLASSIFICATION, GROUPS, VERIFIED_ON_DEVICE
 from .protection import is_action_blocked
 from .session import Session, SessionError
 
@@ -52,6 +53,47 @@ def offered_actions(entry: dict, allowlist) -> list[str]:
             continue
         actions.append(action)
     return actions
+
+
+def unverified_warning(package: str) -> str | None:
+    """Avertissement (jamais bloquant) si le package n'a pas été testé sur appareil réel."""
+    if package in VERIFIED_ON_DEVICE:
+        return None
+    info = CLASSIFICATION.get(package)
+    if info is None:
+        return f"{package} : absent du classement, jamais validé sur appareil."
+    return f"{package} : non validé sur appareil (confiance {info['confidence']})."
+
+
+def group_warnings(packages, inventory: dict) -> list[str]:
+    """Avertit si seule une partie d'un groupe de packages liés va être traitée.
+
+    Les membres déjà désactivés ou absents du téléphone ne comptent pas comme « restants ».
+    """
+    packages = set(packages)
+    present = {e["package"]: e for e in inventory.get("packages", [])}
+    warnings = []
+    for name, members in GROUPS.items():
+        touched = [p for p in members if p in packages]
+        if not touched:
+            continue
+        left = [
+            p for p in members
+            if p not in packages and p in present and present[p].get("enabled", True)
+        ]
+        if left:
+            warnings.append(
+                f"Groupe « {name} » : {', '.join(touched)} sera traité seul ; "
+                f"{', '.join(left)} resterait actif. Ces packages fonctionnent ensemble : "
+                "à désactiver ensemble, ou pas du tout."
+            )
+    return warnings
+
+
+def preview_warnings(plan: list[tuple[dict, str]], inventory: dict) -> list[str]:
+    packages = [row["package"] for row, _ in plan]
+    lines = [w for w in (unverified_warning(p) for p in packages) if w]
+    return lines + group_warnings(packages, inventory)
 
 
 def eligible_rows(inventory: dict, allowlist, notes: dict | None = None) -> list[dict]:
@@ -166,6 +208,11 @@ def run_clean_mode(
     print_fn("\n===== APERÇU =====")
     for row, action in plan:
         print_fn(f"  {ACTION_LABELS[action]} : {row['package']}")
+    warnings = preview_warnings(plan, inventory)
+    if warnings:
+        print_fn("\nAvertissements (rien n'est bloqué, mais lisez-les) :")
+        for warning in warnings:
+            print_fn(f"  ATTENTION : {warning}")
     print_fn(
         "\nCette liste sera appliquée dans l'ordre ; elle s'arrête à la première erreur. "
         "L'état d'origine de chaque package est enregistré pour permettre la restauration."

@@ -89,6 +89,25 @@ class ActionModeSecurityTests(unittest.TestCase):
             self.adb, "serial", 0, "com.example.app"
         )
 
+    def test_unverified_package_prints_warning_but_still_runs(self):
+        with patch.object(main, "choose_action", return_value="disable"), \
+             patch.object(main, "choose_package", return_value="com.hihonor.pcassistant"), \
+             patch.object(main, "get_protection", return_value=self.rule), \
+             patch.object(main, "is_action_blocked", return_value=False), \
+             patch("builtins.input", return_value="CONFIRMER com.hihonor.pcassistant"), \
+             patch("builtins.print") as out, \
+             patch.object(
+                 main, "disable_package",
+                 return_value={"verified": True, "package": "com.hihonor.pcassistant"},
+             ) as action:
+            result = main.run_action_mode(
+                self.adb, "serial", self.device, self.inventory
+            )
+        self.assertEqual(result, 0)
+        action.assert_called_once()
+        printed = " ".join(str(c.args[0]) for c in out.call_args_list if c.args)
+        self.assertIn("non validé sur appareil", printed)
+
     def _run_uninstall(self, kind):
         self.inventory["packages"] = [{"package": "com.example.app", "kind": kind}]
         with patch.object(main, "choose_action", return_value="uninstall"), \

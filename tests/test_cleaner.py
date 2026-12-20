@@ -7,8 +7,8 @@ from honor_debloat.actions import (
 )
 from honor_debloat.adb import AdbError
 from honor_debloat.cleaner import (
-    SelectionError, eligible_rows, offered_actions, parse_selection,
-    run_clean_mode, run_restore_mode,
+    SelectionError, eligible_rows, group_warnings, offered_actions, parse_selection,
+    run_clean_mode, run_restore_mode, unverified_warning,
 )
 from honor_debloat.session import Session
 from tests.fake_adb import MultiFakeAdb, make_device, make_inventory
@@ -166,6 +166,81 @@ class CleanModeTests(Base):
         touched = {c[-1] for c in self.adb.mutations()}
         self.assertNotIn("com.android.phone", touched)
         self.assertNotIn("com.example.notlisted", touched)
+
+
+GROUP = ["com.hihonor.linktowindowsservice", "com.hihonor.pcassistant",
+         "com.microsoftsdk.crossdeviceservicebroker"]
+
+
+class WarningTests(unittest.TestCase):
+    def inventory(self, enabled=None):
+        enabled = enabled or {}
+        names = GROUP + ["com.android.egg", "com.example.inconnu"]
+        return make_inventory([(n, "system", enabled.get(n, True)) for n in names])
+
+    def test_validated_package_has_no_unverified_warning(self):
+        self.assertIsNone(unverified_warning("com.android.egg"))
+
+    def test_classified_but_unverified_package_mentions_confidence(self):
+        text = unverified_warning("com.hihonor.pcassistant")
+        self.assertIn("non validé sur appareil", text)
+        self.assertIn("moyenne", text)
+
+    def test_unclassified_package_is_flagged(self):
+        self.assertIn("absent du classement", unverified_warning("com.example.inconnu"))
+
+    def test_partial_group_warns_and_names_the_remaining_members(self):
+        (text,) = group_warnings({GROUP[0]}, self.inventory())
+        self.assertIn(GROUP[0], text)
+        self.assertIn(GROUP[1], text)
+        self.assertIn(GROUP[2], text)
+
+    def test_complete_group_or_untouched_group_is_silent(self):
+        self.assertEqual(group_warnings(set(GROUP), self.inventory()), [])
+        self.assertEqual(group_warnings({"com.android.egg"}, self.inventory()), [])
+
+    def test_members_already_disabled_do_not_count_as_remaining(self):
+        inv = self.inventory({GROUP[1]: False, GROUP[2]: False})
+        self.assertEqual(group_warnings({GROUP[0]}, inv), [])
+
+
+class PreviewWarningTests(Base):
+    def setUp(self):
+        super().setUp()
+        entries = [(n, "system", True) for n in GROUP + ["com.android.egg"]]
+        self.adb = MultiFakeAdb({n: {} for n, _, _ in entries})
+        self.inv = make_inventory(entries)
+        self.allow = {n: frozenset({"disable"}) for n, _, _ in entries}
+
+    def run_clean(self, *answers, **kw):
+        return self.clean(*answers, allowlist=self.allow, **kw)
+
+    def rows(self):
+        return [r["package"] for r in eligible_rows(self.inv, self.allow)]
+
+    def test_dry_run_shows_warnings_and_changes_nothing(self):
+        index = self.rows().index(GROUP[0]) + 1
+        self.assertEqual(self.run_clean(f"{index}d", dry_run=True), 0)
+        text = "\n".join(self.out)
+        self.assertIn("Avertissements", text)
+        self.assertIn("non validé sur appareil", text)
+        self.assertIn("Groupe « link_to_windows »", text)
+        self.assertEqual(self.adb.mutations(), [])
+
+    def test_warnings_never_block_the_action(self):
+        index = self.rows().index(GROUP[0]) + 1
+        self.assertEqual(self.run_clean(f"{index}d", "CONFIRMER 1 ACTION"), 0)
+        self.assertTrue(self.adb.pkgs[GROUP[0]]["disabled"])
+
+    def test_validated_package_alone_shows_no_warning(self):
+        index = self.rows().index("com.android.egg") + 1
+        self.assertEqual(self.run_clean(f"{index}d", dry_run=True), 0)
+        self.assertNotIn("Avertissements", "\n".join(self.out))
+
+    def test_whole_group_shows_no_group_warning(self):
+        numbers = " ".join(f"{self.rows().index(n) + 1}d" for n in GROUP)
+        self.assertEqual(self.run_clean(numbers, dry_run=True), 0)
+        self.assertNotIn("Groupe", "\n".join(self.out))
 
 
 class RestoreTests(Base):
