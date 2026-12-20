@@ -1,7 +1,8 @@
 """Classement des paquets système observés sur le HONOR Magic4 Lite (ANY-LX1).
 
 Classement établi par analyse des noms de paquets et de leur rôle connu. Il n'a PAS été
-validé sur le téléphone : la colonne « confiance » dit à quel point chaque ligne est sûre.
+validé sur le téléphone, sauf les paquets de VERIFIED_ON_DEVICE (testés sur appareil réel) :
+la colonne « confiance » dit à quel point chaque ligne est sûre.
 
 Niveaux :
   K  À conserver  -> bloqué en dur (traité comme protection préventive, non autorisable).
@@ -195,6 +196,29 @@ CLASSIFICATION = {
 if len(CLASSIFICATION) != len(_ROWS):
     raise RuntimeError("Paquet en double dans le classement.")
 
+# Paquets dont la désactivation a été TESTÉE sur le téléphone réel (désactivation,
+# vérification de la fonction concernée, restauration) : {paquet: date de la désactivation
+# testée, AAAA-MM-JJ}. Ne rien ajouter sans test.
+VERIFIED_ON_DEVICE = {
+    "com.android.egg": "2026-12-19",
+}
+
+# Paquets qui travaillent ensemble : à désactiver (et à restaurer) en bloc.
+GROUPS = {
+    "link_to_windows": (
+        "com.hihonor.linktowindowsservice",
+        "com.hihonor.pcassistant",
+        "com.microsoftsdk.crossdeviceservicebroker",
+    ),
+}
+GROUP_OF = {package: name for name, members in GROUPS.items() for package in members}
+
+for _package in set(VERIFIED_ON_DEVICE) | set(GROUP_OF):
+    if _package not in CLASSIFICATION:
+        raise RuntimeError(f"{_package} : absent du classement.")
+if any(CLASSIFICATION[p]["tier"] == KEEP for p in VERIFIED_ON_DEVICE):
+    raise RuntimeError("Un paquet « À conserver » ne peut pas être marqué validé.")
+
 # Raisons injectées dans protection.py : ces paquets deviennent non autorisables.
 KEEP_REASONS = {
     package: f"À conserver : {info['role']}"
@@ -206,12 +230,23 @@ KEEP_REASONS = {
 def proposed_allowlist(already_disabled: set[str] | None = None) -> dict:
     """Liste d'autorisation prudente : uniquement le niveau « faible », désactivation seule."""
     already_disabled = already_disabled or set()
-    packages = {
-        package: {"actions": ["disable"], "note": info["role"]}
-        for package, info in sorted(CLASSIFICATION.items())
-        if info["tier"] == LOW and package not in already_disabled
-        and "déjà désactivé" not in info["role"]
-    }
+    packages = {}
+    for package, info in sorted(CLASSIFICATION.items()):
+        if info["tier"] != LOW or package in already_disabled:
+            continue
+        if "déjà désactivé" in info["role"]:
+            continue
+        entry = {
+            "actions": ["disable"],
+            "note": info["role"],
+            "confidence": info["confidence"],
+            "verified_on_device": package in VERIFIED_ON_DEVICE,
+        }
+        if package in VERIFIED_ON_DEVICE:
+            entry["verified_date"] = VERIFIED_ON_DEVICE[package]
+        if package in GROUP_OF:
+            entry["group"] = GROUP_OF[package]
+        packages[package] = entry
     return {"schema_version": 1, "packages": packages}
 
 
@@ -219,12 +254,16 @@ def export(csv_path: Path | str, allowlist_path: Path | str) -> None:
     order = {KEEP: 3, MODERATE: 2, OPTIONAL: 1, LOW: 0}
     with open(csv_path, "w", newline="", encoding="utf-8-sig") as handle:
         writer = csv.writer(handle, delimiter=";")
-        writer.writerow(["niveau", "libelle_niveau", "confiance", "package", "role"])
+        writer.writerow(["niveau", "libelle_niveau", "confiance", "package", "role",
+                         "groupe", "valide_appareil", "date_validation"])
         for package, info in sorted(
             CLASSIFICATION.items(), key=lambda kv: (order[kv[1]["tier"]], kv[0])
         ):
             writer.writerow([info["tier"], TIER_LABELS[info["tier"]],
-                             info["confidence"], package, info["role"]])
+                             info["confidence"], package, info["role"],
+                             GROUP_OF.get(package, ""),
+                             "oui" if package in VERIFIED_ON_DEVICE else "non",
+                             VERIFIED_ON_DEVICE.get(package, "")])
     Path(allowlist_path).write_text(
         json.dumps(proposed_allowlist(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )

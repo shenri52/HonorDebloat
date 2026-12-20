@@ -1,3 +1,4 @@
+import csv
 import json
 import tempfile
 import unittest
@@ -5,7 +6,8 @@ from pathlib import Path
 
 from honor_debloat.allowlist import AllowlistError, load_allowlist
 from honor_debloat.classification import (
-    CLASSIFICATION, KEEP, LOW, KEEP_REASONS, proposed_allowlist,
+    CLASSIFICATION, GROUPS, GROUP_OF, KEEP, LOW, KEEP_REASONS, VERIFIED_ON_DEVICE,
+    export, proposed_allowlist,
 )
 from honor_debloat.protection import ProtectionLevel, get_protection, is_action_blocked
 
@@ -58,6 +60,42 @@ class ClassificationTests(unittest.TestCase):
     def test_shipped_proposal_file_is_in_sync(self):
         shipped = json.loads(Path("docs/allowlist.proposition.json").read_text(encoding="utf-8"))
         self.assertEqual(shipped, proposed_allowlist())
+
+
+    def test_proposal_carries_confidence_verification_and_group(self):
+        for package, entry in proposed_allowlist()["packages"].items():
+            with self.subTest(package=package):
+                self.assertEqual(entry["confidence"], CLASSIFICATION[package]["confidence"])
+                self.assertEqual(entry["verified_on_device"], package in VERIFIED_ON_DEVICE)
+                self.assertEqual(entry.get("verified_date"), VERIFIED_ON_DEVICE.get(package))
+                self.assertEqual(entry.get("group"), GROUP_OF.get(package))
+
+    def test_verified_packages_are_classified_and_never_kept(self):
+        self.assertEqual(VERIFIED_ON_DEVICE["com.android.egg"], "2026-12-19")
+        for package in VERIFIED_ON_DEVICE:
+            with self.subTest(package=package):
+                self.assertIn(package, CLASSIFICATION)
+                self.assertNotEqual(CLASSIFICATION[package]["tier"], KEEP)
+
+    def test_groups_are_consistent(self):
+        self.assertEqual(
+            set(GROUPS["link_to_windows"]),
+            {"com.hihonor.linktowindowsservice", "com.hihonor.pcassistant",
+             "com.microsoftsdk.crossdeviceservicebroker"},
+        )
+        for name, members in GROUPS.items():
+            with self.subTest(group=name):
+                self.assertGreaterEqual(len(members), 2)
+                self.assertEqual({CLASSIFICATION[p]["tier"] for p in members} - {KEEP}, {
+                    CLASSIFICATION[members[0]]["tier"]})
+
+    def test_shipped_csv_is_in_sync(self):
+        def rows(path):
+            with open(path, newline="", encoding="utf-8-sig") as handle:
+                return list(csv.reader(handle, delimiter=";"))
+        with tempfile.TemporaryDirectory() as tmp:
+            export(Path(tmp) / "c.csv", Path(tmp) / "a.json")
+            self.assertEqual(rows("docs/classification_magic4lite.csv"), rows(Path(tmp) / "c.csv"))
 
 
 if __name__ == "__main__":

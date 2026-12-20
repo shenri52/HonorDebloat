@@ -1,157 +1,157 @@
-﻿niveau;libelle_niveau;confiance;package;role
-L;Risque faible;haute;com.android.bookmarkprovider;Fournisseur de favoris (déjà désactivé).
-L;Risque faible;haute;com.android.dreams.phototable;Économiseur d'écran photo (déjà désactivé).
-L;Risque faible;haute;com.android.egg;Easter egg Android.
-L;Risque faible;haute;com.android.htmlviewer;Visionneuse de fichiers HTML locaux.
-L;Risque faible;haute;com.android.wallpaper.livepicker;Fonds d'écran animés (déjà désactivé).
-L;Risque faible;moyenne;com.google.android.feedback;Envoi de retours à Google.
-L;Risque faible;haute;com.google.android.printservice.recommendation;Recommandations de services d'impression.
-L;Risque faible;moyenne;com.hihonor.android.upgradeguide;Guide affiché après une mise à jour.
-L;Risque faible;moyenne;com.hihonor.linktowindowsservice;Liaison avec Windows.
-L;Risque faible;haute;com.hihonor.mmitest;Outil de test en usine.
-L;Risque faible;moyenne;com.hihonor.pcassistant;Assistant PC.
-L;Risque faible;moyenne;com.hihonor.printservice;Service d'impression HONOR.
-L;Risque faible;moyenne;com.microsoftsdk.crossdeviceservicebroker;Liaison Microsoft « Link to Windows ».
-O;Application optionnelle;haute;com.android.chrome;Navigateur Chrome : à garder si c'est votre seul navigateur.
-O;Application optionnelle;haute;com.google.android.apps.accessibility.voiceaccess;Voice Access (déjà désactivé).
-O;Application optionnelle;haute;com.google.android.apps.docs;Google Drive.
-O;Application optionnelle;haute;com.google.android.apps.maps;Google Maps.
-O;Application optionnelle;haute;com.google.android.apps.photos;Google Photos.
-O;Application optionnelle;haute;com.google.android.apps.tachyon;Google Meet (déjà désactivé).
-O;Application optionnelle;haute;com.google.android.apps.wellbeing;Bien-être numérique (déjà désactivé).
-O;Application optionnelle;haute;com.google.android.apps.youtube.music;YouTube Music (déjà désactivé).
-O;Application optionnelle;haute;com.google.android.gm;Gmail.
-O;Application optionnelle;haute;com.google.android.marvin.talkback;TalkBack, lecteur d'écran (déjà désactivé).
-O;Application optionnelle;moyenne;com.google.android.projection.gearhead;Android Auto.
-O;Application optionnelle;haute;com.google.android.videos;Google TV (déjà désactivé).
-O;Application optionnelle;haute;com.google.android.youtube;YouTube (déjà désactivé).
-O;Application optionnelle;haute;com.hihonor.calculator;Calculatrice.
-O;Application optionnelle;haute;com.hihonor.calendar;Agenda HONOR (déjà désactivé).
-O;Application optionnelle;haute;com.hihonor.filemanager;Gestionnaire de fichiers HONOR.
-O;Application optionnelle;moyenne;com.hihonor.gameassistant;Assistant de jeu.
-O;Application optionnelle;haute;com.hihonor.screenrecorder;Enregistreur d'écran.
-O;Application optionnelle;moyenne;com.hihonor.videoeditor;Éditeur vidéo (déjà désactivé).
-M;Risque modéré;moyenne;com.android.apps.tag;Lecture des étiquettes NFC.
-M;Risque modéré;moyenne;com.android.dynsystem;Mises à jour système dynamiques.
-M;Risque modéré;moyenne;com.android.printspooler;Gestion de l'impression.
-M;Risque modéré;moyenne;com.google.android.adservices.api;Publicité personnalisée (module Google).
-M;Risque modéré;moyenne;com.google.android.apps.restore;Transfert de données (déjà désactivé).
-M;Risque modéré;moyenne;com.google.android.as;Android System Intelligence (suggestions, réponses intelligentes).
-M;Risque modéré;moyenne;com.google.android.as.oss;Private Compute Services.
-M;Risque modéré;moyenne;com.google.android.federatedcompute;Apprentissage fédéré Google.
-M;Risque modéré;moyenne;com.google.android.gms.location.history;Historique des positions (Chronologie).
-M;Risque modéré;moyenne;com.google.android.gms.supervision;Contrôle parental (déjà désactivé).
-M;Risque modéré;haute;com.google.android.googlequicksearchbox;Application Google : recherche, Assistant, Discover.
-M;Risque modéré;moyenne;com.google.android.ondevicepersonalization.services;Personnalisation sur l'appareil.
-M;Risque modéré;moyenne;com.google.android.sdksandbox;Environnement d'exécution des SDK publicitaires.
-M;Risque modéré;moyenne;com.google.android.syncadapters.calendar;Synchronisation Google Agenda (déjà désactivé).
-M;Risque modéré;moyenne;com.google.android.tts;Synthèse vocale Google (Maps, lecteur d'écran).
-M;Risque modéré;moyenne;com.google.mainline.adservices;Module publicitaire Google.
-M;Risque modéré;moyenne;com.google.mainline.telemetry;Télémétrie des modules Google.
-M;Risque modéré;moyenne;com.hihonor.HnMultiScreenShot;Capture d'écran multi-fenêtres.
-M;Risque modéré;moyenne;com.hihonor.aipluginengine;Moteur de plugins d'intelligence artificielle.
-M;Risque modéré;moyenne;com.hihonor.airlink;Partage AirLink.
-M;Risque modéré;moyenne;com.hihonor.android.FloatTasks;Tâches flottantes.
-M;Risque modéré;moyenne;com.hihonor.android.chr;Rapports de diagnostic.
-M;Risque modéré;moyenne;com.hihonor.android.instantshare;Partage rapide entre appareils.
-M;Risque modéré;moyenne;com.hihonor.android.mirrorshare;Duplication d'écran.
-M;Risque modéré;moyenne;com.hihonor.android.projectmenu;Projection d'écran.
-M;Risque modéré;moyenne;com.hihonor.android.thememanager;Thèmes (déjà désactivé).
-M;Risque modéré;moyenne;com.hihonor.assistant;Assistant HONOR (déjà désactivé).
-M;Risque modéré;moyenne;com.hihonor.audioaccessorymanager;Accessoires audio.
-M;Risque modéré;moyenne;com.hihonor.autoinstallapkfrommcc;Installation automatique d'applications selon l'opérateur.
-M;Risque modéré;moyenne;com.hihonor.brain;Suggestions intelligentes.
-M;Risque modéré;moyenne;com.hihonor.browserhomepage;Page d'accueil du navigateur HONOR.
-M;Risque modéré;moyenne;com.hihonor.contacts;Contacts HONOR (déjà désactivé).
-M;Risque modéré;haute;com.hihonor.deskclock;Horloge et alarmes : essentielle sauf autre application d'alarme.
-M;Risque modéré;moyenne;com.hihonor.game.kitserver;Services de jeu.
-M;Risque modéré;moyenne;com.hihonor.hndockbar;Barre latérale.
-M;Risque modéré;moyenne;com.hihonor.hnpanpayservice;Service de paiement HONOR.
-M;Risque modéré;moyenne;com.hihonor.hnstartupguide;Guide de démarrage.
-M;Risque modéré;moyenne;com.hihonor.iconnect;Connexion entre appareils.
-M;Risque modéré;moyenne;com.hihonor.koBackup;Sauvegarde HONOR.
-M;Risque modéré;moyenne;com.hihonor.lens;HONOR Lens.
-M;Risque modéré;moyenne;com.hihonor.magazine;Magazine de l'écran de verrouillage.
-M;Risque modéré;moyenne;com.hihonor.mediamaterial;Ressources de montage vidéo.
-M;Risque modéré;moyenne;com.hihonor.nearby;Appareils à proximité.
-M;Risque modéré;moyenne;com.hihonor.numberidentity;Identification des numéros appelants.
-M;Risque modéré;moyenne;com.swiftkey.swiftkeyconfigurator;Configuration du clavier SwiftKey.
-M;Risque modéré;haute;com.touchtype.swiftkey;Clavier SwiftKey : ne pas désactiver s'il est votre clavier.
-K;À conserver;haute;com.android.backupconfirm;Confirmation des sauvegardes système.
-K;À conserver;haute;com.android.calllogbackup;Sauvegarde du journal d'appels.
-K;À conserver;haute;com.android.cellbroadcastreceiver.overlay;Overlay des alertes d'urgence.
-K;À conserver;haute;com.android.companiondevicemanager;Appairage des appareils associés.
-K;À conserver;haute;com.android.cts.ctsshim;Composant de compatibilité Android.
-K;À conserver;haute;com.android.cts.priv.ctsshim;Composant de compatibilité Android.
-K;À conserver;haute;com.android.fingerprintres.overlay;Overlay de ressources système.
-K;À conserver;haute;com.android.frameworkres.overlay;Overlay de ressources système.
-K;À conserver;haute;com.android.frameworkreshnext.overlay;Overlay de ressources système.
-K;À conserver;haute;com.android.inputdevices;Périphériques d'entrée.
-K;À conserver;haute;com.android.internal.systemui.navbar.gestural;Barre de navigation par gestes.
-K;À conserver;haute;com.android.internal.systemui.navbar.hide;Barre de navigation.
-K;À conserver;haute;com.android.localtransport;Transport de sauvegarde local.
-K;À conserver;moyenne;com.android.managedprovisioning;Provisionnement des profils professionnels.
-K;À conserver;haute;com.android.mtp;Transfert de fichiers USB (MTP).
-K;À conserver;haute;com.android.pacprocessor;Traitement des scripts proxy.
-K;À conserver;haute;com.android.providers.blockednumber;Numéros bloqués.
-K;À conserver;haute;com.android.providers.calendar;Données de l'agenda.
-K;À conserver;haute;com.android.providers.contacts;Données des contacts.
-K;À conserver;haute;com.android.providers.downloads;Gestionnaire de téléchargements.
-K;À conserver;moyenne;com.android.providers.downloads.ui;Interface des téléchargements.
-K;À conserver;moyenne;com.android.providers.partnerbookmarks;Favoris partenaires.
-K;À conserver;haute;com.android.providers.userdictionary;Dictionnaire utilisateur du clavier.
-K;À conserver;haute;com.android.proxyhandler;Gestion du proxy réseau.
-K;À conserver;haute;com.android.sharedstoragebackup;Sauvegarde du stockage partagé.
-K;À conserver;haute;com.android.statementservice;Vérification des liens d'applications.
-K;À conserver;haute;com.android.systemui.overlay;Overlay de l'interface système.
-K;À conserver;haute;com.android.vending;Google Play Store.
-K;À conserver;haute;com.android.wallpaperbackup;Sauvegarde des fonds d'écran.
-K;À conserver;haute;com.android.wallpapercropper;Recadrage des fonds d'écran.
-K;À conserver;moyenne;com.google.android.apps.messaging;Google Messages : probablement l'application SMS par défaut.
-K;À conserver;moyenne;com.google.android.apps.setupwizard.searchselector;Assistant de configuration.
-K;À conserver;haute;com.google.android.appsearch.apk;Recherche interne Android.
-K;À conserver;haute;com.google.android.cellbroadcastreceiver;Alertes d'urgence.
-K;À conserver;haute;com.google.android.cellbroadcastservice;Alertes d'urgence.
-K;À conserver;haute;com.google.android.configupdater;Mise à jour de configuration système.
-K;À conserver;haute;com.google.android.documentsui;Sélecteur de fichiers système.
-K;À conserver;haute;com.google.android.ext.services;Services Android étendus.
-K;À conserver;haute;com.google.android.ext.shared;Services Android étendus.
-K;À conserver;moyenne;com.google.android.ims;Services IMS : VoLTE et appels Wi-Fi (déjà désactivé).
-K;À conserver;haute;com.google.android.modulemetadata;Métadonnées des modules système.
-K;À conserver;moyenne;com.google.android.onetimeinitializer;Initialisation des services Google.
-K;À conserver;haute;com.google.android.overlay.gmsconfig.asi;Overlay de configuration Google.
-K;À conserver;haute;com.google.android.overlay.gmsconfig.common;Overlay de configuration Google.
-K;À conserver;haute;com.google.android.overlay.gmsconfig.gsa;Overlay de configuration Google.
-K;À conserver;haute;com.google.android.overlay.gmsconfig.photos;Overlay de configuration Google.
-K;À conserver;haute;com.google.android.overlay.modules.captiveportallogin.forframework;Overlay de modules système.
-K;À conserver;haute;com.google.android.overlay.modules.documentsui;Overlay de modules système.
-K;À conserver;haute;com.google.android.overlay.modules.ext.services;Overlay de modules système.
-K;À conserver;haute;com.google.android.overlay.modules.modulemetadata.forframework;Overlay de modules système.
-K;À conserver;haute;com.google.android.overlay.modules.permissioncontroller;Overlay de modules système.
-K;À conserver;haute;com.google.android.overlay.modules.permissioncontroller.forframework;Overlay de modules système.
-K;À conserver;moyenne;com.google.android.partnersetup;Configuration partenaire des services Google.
-K;À conserver;haute;com.google.android.photopicker;Sélecteur de photos système.
-K;À conserver;haute;com.google.android.providers.media.module;Bibliothèque multimédia du système.
-K;À conserver;haute;com.google.android.safetycenter.resources;Ressources du centre de sécurité.
-K;À conserver;moyenne;com.hihonor.android.magicx.media.audioengine;Moteur audio.
-K;À conserver;moyenne;com.hihonor.assetsync;Synchronisation de ressources système.
-K;À conserver;moyenne;com.hihonor.awareness;Détection du contexte d'utilisation.
-K;À conserver;moyenne;com.hihonor.behaviorauth;Authentification comportementale.
-K;À conserver;moyenne;com.hihonor.carrierlocation;Localisation liée à l'opérateur.
-K;À conserver;moyenne;com.hihonor.contacts.sync;Synchronisation des contacts.
-K;À conserver;moyenne;com.hihonor.cooperatedconfig;Configuration coopérative système.
-K;À conserver;moyenne;com.hihonor.detectrepair;Détection et réparation système.
-K;À conserver;moyenne;com.hihonor.hnmediagraph;Pipeline multimédia.
-K;À conserver;moyenne;com.hihonor.id;Compte HONOR ID.
-K;À conserver;moyenne;com.hihonor.imedia.sws;Effets sonores.
-K;À conserver;moyenne;com.hihonor.lbs;Services de localisation HONOR.
-K;À conserver;moyenne;com.hihonor.medialibrary;Bibliothèque multimédia HONOR.
-K;À conserver;moyenne;com.hihonor.motionservice;Gestes et mouvements.
-K;À conserver;moyenne;com.hihonor.msdp;Plateforme de détection de contexte.
-K;À conserver;haute;com.hihonor.ouc;Mises à jour système (OTA).
-K;À conserver;moyenne;com.hihonor.photos;Galerie HONOR, liée à l'appareil photo.
-K;À conserver;moyenne;com.hihonor.remotepassword;Mot de passe à distance.
-K;À conserver;moyenne;com.hihonor.search;Recherche système HONOR.
-K;À conserver;moyenne;com.hihonor.searchservice;Service de recherche HONOR.
-K;À conserver;haute;com.hihonor.smartshot;Captures d'écran.
-K;À conserver;moyenne;com.hihonor.systemappsupdater;Mises à jour des applications système.
+﻿niveau;libelle_niveau;confiance;package;role;groupe;valide_appareil;date_validation
+L;Risque faible;haute;com.android.bookmarkprovider;Fournisseur de favoris (déjà désactivé).;;non;
+L;Risque faible;haute;com.android.dreams.phototable;Économiseur d'écran photo (déjà désactivé).;;non;
+L;Risque faible;haute;com.android.egg;Easter egg Android.;;oui;2026-12-19
+L;Risque faible;haute;com.android.htmlviewer;Visionneuse de fichiers HTML locaux.;;non;
+L;Risque faible;haute;com.android.wallpaper.livepicker;Fonds d'écran animés (déjà désactivé).;;non;
+L;Risque faible;moyenne;com.google.android.feedback;Envoi de retours à Google.;;non;
+L;Risque faible;haute;com.google.android.printservice.recommendation;Recommandations de services d'impression.;;non;
+L;Risque faible;moyenne;com.hihonor.android.upgradeguide;Guide affiché après une mise à jour.;;non;
+L;Risque faible;moyenne;com.hihonor.linktowindowsservice;Liaison avec Windows.;link_to_windows;non;
+L;Risque faible;haute;com.hihonor.mmitest;Outil de test en usine.;;non;
+L;Risque faible;moyenne;com.hihonor.pcassistant;Assistant PC.;link_to_windows;non;
+L;Risque faible;moyenne;com.hihonor.printservice;Service d'impression HONOR.;;non;
+L;Risque faible;moyenne;com.microsoftsdk.crossdeviceservicebroker;Liaison Microsoft « Link to Windows ».;link_to_windows;non;
+O;Application optionnelle;haute;com.android.chrome;Navigateur Chrome : à garder si c'est votre seul navigateur.;;non;
+O;Application optionnelle;haute;com.google.android.apps.accessibility.voiceaccess;Voice Access (déjà désactivé).;;non;
+O;Application optionnelle;haute;com.google.android.apps.docs;Google Drive.;;non;
+O;Application optionnelle;haute;com.google.android.apps.maps;Google Maps.;;non;
+O;Application optionnelle;haute;com.google.android.apps.photos;Google Photos.;;non;
+O;Application optionnelle;haute;com.google.android.apps.tachyon;Google Meet (déjà désactivé).;;non;
+O;Application optionnelle;haute;com.google.android.apps.wellbeing;Bien-être numérique (déjà désactivé).;;non;
+O;Application optionnelle;haute;com.google.android.apps.youtube.music;YouTube Music (déjà désactivé).;;non;
+O;Application optionnelle;haute;com.google.android.gm;Gmail.;;non;
+O;Application optionnelle;haute;com.google.android.marvin.talkback;TalkBack, lecteur d'écran (déjà désactivé).;;non;
+O;Application optionnelle;moyenne;com.google.android.projection.gearhead;Android Auto.;;non;
+O;Application optionnelle;haute;com.google.android.videos;Google TV (déjà désactivé).;;non;
+O;Application optionnelle;haute;com.google.android.youtube;YouTube (déjà désactivé).;;non;
+O;Application optionnelle;haute;com.hihonor.calculator;Calculatrice.;;non;
+O;Application optionnelle;haute;com.hihonor.calendar;Agenda HONOR (déjà désactivé).;;non;
+O;Application optionnelle;haute;com.hihonor.filemanager;Gestionnaire de fichiers HONOR.;;non;
+O;Application optionnelle;moyenne;com.hihonor.gameassistant;Assistant de jeu.;;non;
+O;Application optionnelle;haute;com.hihonor.screenrecorder;Enregistreur d'écran.;;non;
+O;Application optionnelle;moyenne;com.hihonor.videoeditor;Éditeur vidéo (déjà désactivé).;;non;
+M;Risque modéré;moyenne;com.android.apps.tag;Lecture des étiquettes NFC.;;non;
+M;Risque modéré;moyenne;com.android.dynsystem;Mises à jour système dynamiques.;;non;
+M;Risque modéré;moyenne;com.android.printspooler;Gestion de l'impression.;;non;
+M;Risque modéré;moyenne;com.google.android.adservices.api;Publicité personnalisée (module Google).;;non;
+M;Risque modéré;moyenne;com.google.android.apps.restore;Transfert de données (déjà désactivé).;;non;
+M;Risque modéré;moyenne;com.google.android.as;Android System Intelligence (suggestions, réponses intelligentes).;;non;
+M;Risque modéré;moyenne;com.google.android.as.oss;Private Compute Services.;;non;
+M;Risque modéré;moyenne;com.google.android.federatedcompute;Apprentissage fédéré Google.;;non;
+M;Risque modéré;moyenne;com.google.android.gms.location.history;Historique des positions (Chronologie).;;non;
+M;Risque modéré;moyenne;com.google.android.gms.supervision;Contrôle parental (déjà désactivé).;;non;
+M;Risque modéré;haute;com.google.android.googlequicksearchbox;Application Google : recherche, Assistant, Discover.;;non;
+M;Risque modéré;moyenne;com.google.android.ondevicepersonalization.services;Personnalisation sur l'appareil.;;non;
+M;Risque modéré;moyenne;com.google.android.sdksandbox;Environnement d'exécution des SDK publicitaires.;;non;
+M;Risque modéré;moyenne;com.google.android.syncadapters.calendar;Synchronisation Google Agenda (déjà désactivé).;;non;
+M;Risque modéré;moyenne;com.google.android.tts;Synthèse vocale Google (Maps, lecteur d'écran).;;non;
+M;Risque modéré;moyenne;com.google.mainline.adservices;Module publicitaire Google.;;non;
+M;Risque modéré;moyenne;com.google.mainline.telemetry;Télémétrie des modules Google.;;non;
+M;Risque modéré;moyenne;com.hihonor.HnMultiScreenShot;Capture d'écran multi-fenêtres.;;non;
+M;Risque modéré;moyenne;com.hihonor.aipluginengine;Moteur de plugins d'intelligence artificielle.;;non;
+M;Risque modéré;moyenne;com.hihonor.airlink;Partage AirLink.;;non;
+M;Risque modéré;moyenne;com.hihonor.android.FloatTasks;Tâches flottantes.;;non;
+M;Risque modéré;moyenne;com.hihonor.android.chr;Rapports de diagnostic.;;non;
+M;Risque modéré;moyenne;com.hihonor.android.instantshare;Partage rapide entre appareils.;;non;
+M;Risque modéré;moyenne;com.hihonor.android.mirrorshare;Duplication d'écran.;;non;
+M;Risque modéré;moyenne;com.hihonor.android.projectmenu;Projection d'écran.;;non;
+M;Risque modéré;moyenne;com.hihonor.android.thememanager;Thèmes (déjà désactivé).;;non;
+M;Risque modéré;moyenne;com.hihonor.assistant;Assistant HONOR (déjà désactivé).;;non;
+M;Risque modéré;moyenne;com.hihonor.audioaccessorymanager;Accessoires audio.;;non;
+M;Risque modéré;moyenne;com.hihonor.autoinstallapkfrommcc;Installation automatique d'applications selon l'opérateur.;;non;
+M;Risque modéré;moyenne;com.hihonor.brain;Suggestions intelligentes.;;non;
+M;Risque modéré;moyenne;com.hihonor.browserhomepage;Page d'accueil du navigateur HONOR.;;non;
+M;Risque modéré;moyenne;com.hihonor.contacts;Contacts HONOR (déjà désactivé).;;non;
+M;Risque modéré;haute;com.hihonor.deskclock;Horloge et alarmes : essentielle sauf autre application d'alarme.;;non;
+M;Risque modéré;moyenne;com.hihonor.game.kitserver;Services de jeu.;;non;
+M;Risque modéré;moyenne;com.hihonor.hndockbar;Barre latérale.;;non;
+M;Risque modéré;moyenne;com.hihonor.hnpanpayservice;Service de paiement HONOR.;;non;
+M;Risque modéré;moyenne;com.hihonor.hnstartupguide;Guide de démarrage.;;non;
+M;Risque modéré;moyenne;com.hihonor.iconnect;Connexion entre appareils.;;non;
+M;Risque modéré;moyenne;com.hihonor.koBackup;Sauvegarde HONOR.;;non;
+M;Risque modéré;moyenne;com.hihonor.lens;HONOR Lens.;;non;
+M;Risque modéré;moyenne;com.hihonor.magazine;Magazine de l'écran de verrouillage.;;non;
+M;Risque modéré;moyenne;com.hihonor.mediamaterial;Ressources de montage vidéo.;;non;
+M;Risque modéré;moyenne;com.hihonor.nearby;Appareils à proximité.;;non;
+M;Risque modéré;moyenne;com.hihonor.numberidentity;Identification des numéros appelants.;;non;
+M;Risque modéré;moyenne;com.swiftkey.swiftkeyconfigurator;Configuration du clavier SwiftKey.;;non;
+M;Risque modéré;haute;com.touchtype.swiftkey;Clavier SwiftKey : ne pas désactiver s'il est votre clavier.;;non;
+K;À conserver;haute;com.android.backupconfirm;Confirmation des sauvegardes système.;;non;
+K;À conserver;haute;com.android.calllogbackup;Sauvegarde du journal d'appels.;;non;
+K;À conserver;haute;com.android.cellbroadcastreceiver.overlay;Overlay des alertes d'urgence.;;non;
+K;À conserver;haute;com.android.companiondevicemanager;Appairage des appareils associés.;;non;
+K;À conserver;haute;com.android.cts.ctsshim;Composant de compatibilité Android.;;non;
+K;À conserver;haute;com.android.cts.priv.ctsshim;Composant de compatibilité Android.;;non;
+K;À conserver;haute;com.android.fingerprintres.overlay;Overlay de ressources système.;;non;
+K;À conserver;haute;com.android.frameworkres.overlay;Overlay de ressources système.;;non;
+K;À conserver;haute;com.android.frameworkreshnext.overlay;Overlay de ressources système.;;non;
+K;À conserver;haute;com.android.inputdevices;Périphériques d'entrée.;;non;
+K;À conserver;haute;com.android.internal.systemui.navbar.gestural;Barre de navigation par gestes.;;non;
+K;À conserver;haute;com.android.internal.systemui.navbar.hide;Barre de navigation.;;non;
+K;À conserver;haute;com.android.localtransport;Transport de sauvegarde local.;;non;
+K;À conserver;moyenne;com.android.managedprovisioning;Provisionnement des profils professionnels.;;non;
+K;À conserver;haute;com.android.mtp;Transfert de fichiers USB (MTP).;;non;
+K;À conserver;haute;com.android.pacprocessor;Traitement des scripts proxy.;;non;
+K;À conserver;haute;com.android.providers.blockednumber;Numéros bloqués.;;non;
+K;À conserver;haute;com.android.providers.calendar;Données de l'agenda.;;non;
+K;À conserver;haute;com.android.providers.contacts;Données des contacts.;;non;
+K;À conserver;haute;com.android.providers.downloads;Gestionnaire de téléchargements.;;non;
+K;À conserver;moyenne;com.android.providers.downloads.ui;Interface des téléchargements.;;non;
+K;À conserver;moyenne;com.android.providers.partnerbookmarks;Favoris partenaires.;;non;
+K;À conserver;haute;com.android.providers.userdictionary;Dictionnaire utilisateur du clavier.;;non;
+K;À conserver;haute;com.android.proxyhandler;Gestion du proxy réseau.;;non;
+K;À conserver;haute;com.android.sharedstoragebackup;Sauvegarde du stockage partagé.;;non;
+K;À conserver;haute;com.android.statementservice;Vérification des liens d'applications.;;non;
+K;À conserver;haute;com.android.systemui.overlay;Overlay de l'interface système.;;non;
+K;À conserver;haute;com.android.vending;Google Play Store.;;non;
+K;À conserver;haute;com.android.wallpaperbackup;Sauvegarde des fonds d'écran.;;non;
+K;À conserver;haute;com.android.wallpapercropper;Recadrage des fonds d'écran.;;non;
+K;À conserver;moyenne;com.google.android.apps.messaging;Google Messages : probablement l'application SMS par défaut.;;non;
+K;À conserver;moyenne;com.google.android.apps.setupwizard.searchselector;Assistant de configuration.;;non;
+K;À conserver;haute;com.google.android.appsearch.apk;Recherche interne Android.;;non;
+K;À conserver;haute;com.google.android.cellbroadcastreceiver;Alertes d'urgence.;;non;
+K;À conserver;haute;com.google.android.cellbroadcastservice;Alertes d'urgence.;;non;
+K;À conserver;haute;com.google.android.configupdater;Mise à jour de configuration système.;;non;
+K;À conserver;haute;com.google.android.documentsui;Sélecteur de fichiers système.;;non;
+K;À conserver;haute;com.google.android.ext.services;Services Android étendus.;;non;
+K;À conserver;haute;com.google.android.ext.shared;Services Android étendus.;;non;
+K;À conserver;moyenne;com.google.android.ims;Services IMS : VoLTE et appels Wi-Fi (déjà désactivé).;;non;
+K;À conserver;haute;com.google.android.modulemetadata;Métadonnées des modules système.;;non;
+K;À conserver;moyenne;com.google.android.onetimeinitializer;Initialisation des services Google.;;non;
+K;À conserver;haute;com.google.android.overlay.gmsconfig.asi;Overlay de configuration Google.;;non;
+K;À conserver;haute;com.google.android.overlay.gmsconfig.common;Overlay de configuration Google.;;non;
+K;À conserver;haute;com.google.android.overlay.gmsconfig.gsa;Overlay de configuration Google.;;non;
+K;À conserver;haute;com.google.android.overlay.gmsconfig.photos;Overlay de configuration Google.;;non;
+K;À conserver;haute;com.google.android.overlay.modules.captiveportallogin.forframework;Overlay de modules système.;;non;
+K;À conserver;haute;com.google.android.overlay.modules.documentsui;Overlay de modules système.;;non;
+K;À conserver;haute;com.google.android.overlay.modules.ext.services;Overlay de modules système.;;non;
+K;À conserver;haute;com.google.android.overlay.modules.modulemetadata.forframework;Overlay de modules système.;;non;
+K;À conserver;haute;com.google.android.overlay.modules.permissioncontroller;Overlay de modules système.;;non;
+K;À conserver;haute;com.google.android.overlay.modules.permissioncontroller.forframework;Overlay de modules système.;;non;
+K;À conserver;moyenne;com.google.android.partnersetup;Configuration partenaire des services Google.;;non;
+K;À conserver;haute;com.google.android.photopicker;Sélecteur de photos système.;;non;
+K;À conserver;haute;com.google.android.providers.media.module;Bibliothèque multimédia du système.;;non;
+K;À conserver;haute;com.google.android.safetycenter.resources;Ressources du centre de sécurité.;;non;
+K;À conserver;moyenne;com.hihonor.android.magicx.media.audioengine;Moteur audio.;;non;
+K;À conserver;moyenne;com.hihonor.assetsync;Synchronisation de ressources système.;;non;
+K;À conserver;moyenne;com.hihonor.awareness;Détection du contexte d'utilisation.;;non;
+K;À conserver;moyenne;com.hihonor.behaviorauth;Authentification comportementale.;;non;
+K;À conserver;moyenne;com.hihonor.carrierlocation;Localisation liée à l'opérateur.;;non;
+K;À conserver;moyenne;com.hihonor.contacts.sync;Synchronisation des contacts.;;non;
+K;À conserver;moyenne;com.hihonor.cooperatedconfig;Configuration coopérative système.;;non;
+K;À conserver;moyenne;com.hihonor.detectrepair;Détection et réparation système.;;non;
+K;À conserver;moyenne;com.hihonor.hnmediagraph;Pipeline multimédia.;;non;
+K;À conserver;moyenne;com.hihonor.id;Compte HONOR ID.;;non;
+K;À conserver;moyenne;com.hihonor.imedia.sws;Effets sonores.;;non;
+K;À conserver;moyenne;com.hihonor.lbs;Services de localisation HONOR.;;non;
+K;À conserver;moyenne;com.hihonor.medialibrary;Bibliothèque multimédia HONOR.;;non;
+K;À conserver;moyenne;com.hihonor.motionservice;Gestes et mouvements.;;non;
+K;À conserver;moyenne;com.hihonor.msdp;Plateforme de détection de contexte.;;non;
+K;À conserver;haute;com.hihonor.ouc;Mises à jour système (OTA).;;non;
+K;À conserver;moyenne;com.hihonor.photos;Galerie HONOR, liée à l'appareil photo.;;non;
+K;À conserver;moyenne;com.hihonor.remotepassword;Mot de passe à distance.;;non;
+K;À conserver;moyenne;com.hihonor.search;Recherche système HONOR.;;non;
+K;À conserver;moyenne;com.hihonor.searchservice;Service de recherche HONOR.;;non;
+K;À conserver;haute;com.hihonor.smartshot;Captures d'écran.;;non;
+K;À conserver;moyenne;com.hihonor.systemappsupdater;Mises à jour des applications système.;;non;

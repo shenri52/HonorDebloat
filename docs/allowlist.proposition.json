@@ -5,61 +5,85 @@
       "actions": [
         "disable"
       ],
-      "note": "Easter egg Android."
+      "note": "Easter egg Android.",
+      "confidence": "haute",
+      "verified_on_device": true,
+      "verified_date": "2026-12-19"
     },
     "com.android.htmlviewer": {
       "actions": [
         "disable"
       ],
-      "note": "Visionneuse de fichiers HTML locaux."
+      "note": "Visionneuse de fichiers HTML locaux.",
+      "confidence": "haute",
+      "verified_on_device": false
     },
     "com.google.android.feedback": {
       "actions": [
         "disable"
       ],
-      "note": "Envoi de retours à Google."
+      "note": "Envoi de retours à Google.",
+      "confidence": "moyenne",
+      "verified_on_device": false
     },
     "com.google.android.printservice.recommendation": {
       "actions": [
         "disable"
       ],
-      "note": "Recommandations de services d'impression."
+      "note": "Recommandations de services d'impression.",
+      "confidence": "haute",
+      "verified_on_device": false
     },
     "com.hihonor.android.upgradeguide": {
       "actions": [
         "disable"
       ],
-      "note": "Guide affiché après une mise à jour."
+      "note": "Guide affiché après une mise à jour.",
+      "confidence": "moyenne",
+      "verified_on_device": false
     },
     "com.hihonor.linktowindowsservice": {
       "actions": [
         "disable"
       ],
-      "note": "Liaison avec Windows."
+      "note": "Liaison avec Windows.",
+      "confidence": "moyenne",
+      "verified_on_device": false,
+      "group": "link_to_windows"
     },
     "com.hihonor.mmitest": {
       "actions": [
         "disable"
       ],
-      "note": "Outil de test en usine."
+      "note": "Outil de test en usine.",
+      "confidence": "haute",
+      "verified_on_device": false
     },
     "com.hihonor.pcassistant": {
       "actions": [
         "disable"
       ],
-      "note": "Assistant PC."
+      "note": "Assistant PC.",
+      "confidence": "moyenne",
+      "verified_on_device": false,
+      "group": "link_to_windows"
     },
     "com.hihonor.printservice": {
       "actions": [
         "disable"
       ],
-      "note": "Service d'impression HONOR."
+      "note": "Service d'impression HONOR.",
+      "confidence": "moyenne",
+      "verified_on_device": false
     },
     "com.microsoftsdk.crossdeviceservicebroker": {
       "actions": [
         "disable"
       ],
-      "note": "Liaison Microsoft « Link to Windows »."
+      "note": "Liaison Microsoft « Link to Windows ».",
+      "confidence": "moyenne",
+      "verified_on_device": false,
+      "group": "link_to_windows"
     }
   }
 }
