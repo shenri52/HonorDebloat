@@ -12,7 +12,7 @@ from honor_debloat.allowlist import (
     load_allowlist,
     load_notes,
 )
-from honor_debloat.cleaner import run_clean_mode, run_restore_mode
+from honor_debloat.cleaner import run_clean_mode, run_restore_mode, uninstall_allowed_for
 from honor_debloat.actions import (
     disable_package,
     enable_package,
@@ -217,6 +217,17 @@ def run_action_mode(adb, serial, device, inventory, allowlist=None):
             "été évalué. Aucune commande de modification n'a été exécutée."
         )
         return 2
+    if action == "uninstall":
+        entry = next(
+            (e for e in inventory.get("packages", []) if e.get("package") == package), {}
+        )
+        if not uninstall_allowed_for(entry):
+            print(
+                "\nACTION REFUSÉE : seule une application préinstallée (système) peut être "
+                "désinstallée par ce programme. Une application installée par l'utilisateur "
+                "perdrait ses données sans retour possible. Utilisez plutôt la désactivation."
+            )
+            return 2
     if action in ("enable", "restore"):
         print(
             "\nOpération de récupération : elle n'est pas soumise à la politique "

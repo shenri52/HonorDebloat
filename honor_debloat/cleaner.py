@@ -29,6 +29,16 @@ class SelectionError(ValueError):
     """Sélection saisie invalide ou action non proposée."""
 
 
+def uninstall_allowed_for(entry: dict) -> bool:
+    """Seule une application préinstallée (système) peut être désinstallée par l'outil.
+
+    Une application installée par l'utilisateur ne peut pas être ramenée par
+    `install-existing` : la désinstaller détruirait ses données sans retour.
+    Règle partagée par `--clean` et `--actions` pour qu'elles ne divergent pas.
+    """
+    return entry.get("kind") == "system"
+
+
 def offered_actions(entry: dict, allowlist) -> list[str]:
     """Actions proposables pour un package de l'inventaire (jamais de décision implicite)."""
     package = entry["package"]
@@ -38,9 +48,7 @@ def offered_actions(entry: dict, allowlist) -> list[str]:
             continue
         if action == "disable" and entry.get("enabled") is False:
             continue  # déjà désactivé
-        if action == "uninstall" and entry.get("kind") != "system":
-            # Une application installée par l'utilisateur ne peut pas être ramenée par
-            # `install-existing` : la désinstaller détruirait ses données sans retour.
+        if action == "uninstall" and not uninstall_allowed_for(entry):
             continue
         actions.append(action)
     return actions
