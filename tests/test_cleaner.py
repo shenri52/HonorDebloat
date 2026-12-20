@@ -145,6 +145,22 @@ class CleanModeTests(Base):
         self.assertFalse(entries[0]["ok"])
         self.assertIn("error", entries[0])
 
+    def test_failure_prints_exact_recovery_summary(self):
+        self.adb.fail_disable.add("com.example.b")
+        code = self.clean("1d 2d 3d", "CONFIRMER 3 ACTIONS")  # a ok, b échoue, user non exécuté
+        self.assertEqual(code, 1)
+        text = "\n".join(self.out)
+        self.assertIn("ARRÊT à l'action 2/3 : com.example.b", text)
+        self.assertIn("Appliquées avant l'erreur : com.example.a", text)
+        self.assertIn("Non exécutées : com.example.user", text)
+        (session_dir,) = self.sessions()
+        self.assertIn(
+            f'--restore-session "{session_dir}" --package com.example.b', text)
+
+    def test_success_prints_no_stop_summary(self):
+        self.assertEqual(self.clean("1d", "CONFIRMER 1 ACTION"), 0)
+        self.assertNotIn("ARRÊT", "\n".join(self.out))
+
     def test_protected_packages_are_never_touched(self):
         self.clean("1u", "CONFIRMER 1 ACTION")
         touched = {c[-1] for c in self.adb.mutations()}

@@ -174,6 +174,8 @@ def run_clean_mode(
     user_id = inventory["android_user_id"]
     session = Session.create(sessions_dir, device, inventory)
     failures = 0
+    applied: list[str] = []
+    failed_index = None
     for index, (row, action) in enumerate(plan):
         package = row["package"]
         entry = {"package": package, "action": action, "user_id": user_id}
@@ -189,9 +191,11 @@ def run_clean_mode(
                 after=package_state(adb, serial, user_id, package),
                 cache_status=result.get("cache_status"),
             )
+            applied.append(package)
             print_fn(f"  ✔ {ACTION_LABELS[action]} : {package}")
         except (AdbError, PermissionError, ValueError) as exc:
             failures += 1
+            failed_index = index
             entry.update(ok=False, error=str(exc))
             try:
                 entry["after"] = package_state(adb, serial, user_id, package)
@@ -204,6 +208,22 @@ def run_clean_mode(
             if skipped:
                 print_fn(f"  {skipped} action(s) suivante(s) non exécutée(s).")
             break
+
+    if failed_index is not None:
+        failed = plan[failed_index][0]["package"]
+        untouched = [r["package"] for r, _ in plan[failed_index + 1:]]
+        print_fn(f"\nARRÊT à l'action {failed_index + 1}/{len(plan)} : {failed}")
+        print_fn("  Appliquées avant l'erreur : " + (", ".join(applied) or "aucune"))
+        if untouched:
+            print_fn("  Non exécutées : " + ", ".join(untouched))
+        print_fn(
+            "  Le package en échec a pu être modifié en partie : "
+            "son état réel est enregistré dans le journal."
+        )
+        print_fn(
+            f'  Pour annuler seulement celui-ci : python main.py '
+            f'--restore-session "{session.path}" --package {failed}'
+        )
 
     print_fn(f"\nSession enregistrée : {session.path}")
     print_fn(
