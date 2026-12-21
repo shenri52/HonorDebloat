@@ -71,7 +71,11 @@ class ClassificationTests(unittest.TestCase):
                 self.assertEqual(entry.get("group"), GROUP_OF.get(package))
 
     def test_verified_packages_are_classified_and_never_kept(self):
-        self.assertEqual(VERIFIED_ON_DEVICE["com.android.egg"], "2026-12-19")
+        self.assertEqual(VERIFIED_ON_DEVICE, {
+            "com.android.egg": "2026-12-19",
+            "com.android.htmlviewer": "2026-12-20",
+            "com.google.android.printservice.recommendation": "2026-12-21",
+        })
         for package in VERIFIED_ON_DEVICE:
             with self.subTest(package=package):
                 self.assertIn(package, CLASSIFICATION)
