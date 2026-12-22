@@ -203,6 +203,7 @@ VERIFIED_ON_DEVICE = {
     "com.android.egg": "2026-12-19",
     "com.android.htmlviewer": "2026-12-20",
     "com.google.android.printservice.recommendation": "2026-12-21",
+    "com.hihonor.mmitest": "2026-12-21",
 }
 
 # Paquets qui travaillent ensemble : à désactiver (et à restaurer) en bloc.

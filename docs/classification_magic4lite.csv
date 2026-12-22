@@ -8,7 +8,7 @@ L;Risque faible;moyenne;com.google.android.feedback;Envoi de retours à Google.;
 L;Risque faible;haute;com.google.android.printservice.recommendation;Recommandations de services d'impression.;;oui;2026-12-21
 L;Risque faible;moyenne;com.hihonor.android.upgradeguide;Guide affiché après une mise à jour.;;non;
 L;Risque faible;moyenne;com.hihonor.linktowindowsservice;Liaison avec Windows.;link_to_windows;non;
-L;Risque faible;haute;com.hihonor.mmitest;Outil de test en usine.;;non;
+L;Risque faible;haute;com.hihonor.mmitest;Outil de test en usine.;;oui;2026-12-21
 L;Risque faible;moyenne;com.hihonor.pcassistant;Assistant PC.;link_to_windows;non;
 L;Risque faible;moyenne;com.hihonor.printservice;Service d'impression HONOR.;;non;
 L;Risque faible;moyenne;com.microsoftsdk.crossdeviceservicebroker;Liaison Microsoft « Link to Windows ».;link_to_windows;non;

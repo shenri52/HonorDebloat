@@ -75,6 +75,7 @@ class ClassificationTests(unittest.TestCase):
             "com.android.egg": "2026-12-19",
             "com.android.htmlviewer": "2026-12-20",
             "com.google.android.printservice.recommendation": "2026-12-21",
+            "com.hihonor.mmitest": "2026-12-21",
         })
         for package in VERIFIED_ON_DEVICE:
             with self.subTest(package=package):

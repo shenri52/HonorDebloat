@@ -59,7 +59,8 @@
       ],
       "note": "Outil de test en usine.",
       "confidence": "haute",
-      "verified_on_device": false
+      "verified_on_device": true,
+      "verified_date": "2026-12-21"
     },
     "com.hihonor.pcassistant": {
       "actions": [
