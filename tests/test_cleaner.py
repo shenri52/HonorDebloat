@@ -1,10 +1,12 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from honor_debloat.actions import (
     enable_package, package_state, restore_package, restore_to_state,
 )
+from honor_debloat import cleaner as cleaner_module
 from honor_debloat.adb import AdbError
 from honor_debloat.cleaner import (
     SelectionError, eligible_rows, group_warnings, offered_actions, parse_selection,
@@ -172,7 +174,20 @@ GROUP = ["com.hihonor.linktowindowsservice", "com.hihonor.pcassistant",
          "com.microsoftsdk.crossdeviceservicebroker"]
 
 
-class WarningTests(unittest.TestCase):
+class FixedVerification:
+    """Fige la liste des packages validés : ces tests ne doivent pas dépendre des données
+    réelles, qui changent à chaque validation sur l'appareil."""
+
+    def setUp(self):
+        super().setUp()
+        patcher = patch.object(
+            cleaner_module, "VERIFIED_ON_DEVICE", {"com.android.egg": "2026-12-19"}
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+
+class WarningTests(FixedVerification, unittest.TestCase):
     def inventory(self, enabled=None):
         enabled = enabled or {}
         names = GROUP + ["com.android.egg", "com.example.inconnu"]
@@ -204,7 +219,7 @@ class WarningTests(unittest.TestCase):
         self.assertEqual(group_warnings({GROUP[0]}, inv), [])
 
 
-class PreviewWarningTests(Base):
+class PreviewWarningTests(FixedVerification, Base):
     def setUp(self):
         super().setUp()
         entries = [(n, "system", True) for n in GROUP + ["com.android.egg"]]

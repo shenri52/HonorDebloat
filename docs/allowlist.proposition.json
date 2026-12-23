@@ -40,7 +40,7 @@
       "actions": [
         "disable"
       ],
-      "note": "Guide affiché après une mise à jour.",
+      "note": "Guide affiché après une mise à jour. Constaté sur l'appareil (2026-12-23) : sa désactivation coupe les mises à jour par Wi-Fi.",
       "confidence": "moyenne",
       "verified_on_device": false
     },
@@ -68,7 +68,8 @@
       ],
       "note": "Assistant PC.",
       "confidence": "moyenne",
-      "verified_on_device": false,
+      "verified_on_device": true,
+      "verified_date": "2026-12-23",
       "group": "link_to_windows"
     },
     "com.hihonor.printservice": {
@@ -77,7 +78,8 @@
       ],
       "note": "Service d'impression HONOR.",
       "confidence": "moyenne",
-      "verified_on_device": false
+      "verified_on_device": true,
+      "verified_date": "2026-12-23"
     },
     "com.microsoftsdk.crossdeviceservicebroker": {
       "actions": [

@@ -133,7 +133,9 @@ _ROWS = [
     ("com.hihonor.android.mirrorshare", MODERATE, MID, "Duplication d'écran."),
     ("com.hihonor.android.projectmenu", MODERATE, MID, "Projection d'écran."),
     ("com.hihonor.android.thememanager", MODERATE, MID, "Thèmes (déjà désactivé)."),
-    ("com.hihonor.android.upgradeguide", LOW, MID, "Guide affiché après une mise à jour."),
+    ("com.hihonor.android.upgradeguide", LOW, MID,
+     "Guide affiché après une mise à jour. Constaté sur l'appareil (2026-12-23) : "
+     "sa désactivation coupe les mises à jour par Wi-Fi."),
     ("com.hihonor.assetsync", KEEP, MID, "Synchronisation de ressources système."),
     ("com.hihonor.assistant", MODERATE, MID, "Assistant HONOR (déjà désactivé)."),
     ("com.hihonor.audioaccessorymanager", MODERATE, MID, "Accessoires audio."),
@@ -204,6 +206,8 @@ VERIFIED_ON_DEVICE = {
     "com.android.htmlviewer": "2026-12-20",
     "com.google.android.printservice.recommendation": "2026-12-21",
     "com.hihonor.mmitest": "2026-12-21",
+    "com.hihonor.pcassistant": "2026-12-23",
+    "com.hihonor.printservice": "2026-12-23",
 }
 
 # Paquets qui travaillent ensemble : à désactiver (et à restaurer) en bloc.

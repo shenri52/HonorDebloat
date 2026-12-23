@@ -3,6 +3,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import main
+from honor_debloat import cleaner as cleaner_module
 
 
 class ActionModeSecurityTests(unittest.TestCase):
@@ -90,7 +91,8 @@ class ActionModeSecurityTests(unittest.TestCase):
         )
 
     def test_unverified_package_prints_warning_but_still_runs(self):
-        with patch.object(main, "choose_action", return_value="disable"), \
+        with patch.object(cleaner_module, "VERIFIED_ON_DEVICE", {}), \
+             patch.object(main, "choose_action", return_value="disable"), \
              patch.object(main, "choose_package", return_value="com.hihonor.pcassistant"), \
              patch.object(main, "get_protection", return_value=self.rule), \
              patch.object(main, "is_action_blocked", return_value=False), \
