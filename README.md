@@ -118,7 +118,7 @@ Ces modes refusent d'agir si la compatibilité n'est pas `compatible_exact`. Un 
 2. **Prévisualiser :** `python main.py --clean --dry-run` affiche la sélection et le récapitulatif sans rien modifier.
 3. **Nettoyer :** `python main.py --clean` propose uniquement les packages autorisés. Sélection multiple (`3d` désactive le n°3, `5u` le désinstalle, `7-9d` une plage), récapitulatif, puis phrase de confirmation exacte (`CONFIRMER N ACTIONS`). Les actions sont appliquées dans l'ordre et s'arrêtent à la première erreur : le programme affiche alors les packages déjà appliqués, ceux qui n'ont pas été exécutés et la commande exacte pour annuler le package en échec. L'aperçu affiche aussi des avertissements non bloquants pour les packages non validés sur appareil et pour les groupes de packages liés traités en partie. La désinstallation n'est proposée que pour les applications préinstallées : une application installée par l'utilisateur ne peut pas être ramenée par ce programme.
 4. **Restaurer :** `python main.py --restore-session sessions\AAAAMMJJTHHMMSSZ` (option `--package` pour un seul package). Chaque package est ramené à l'état enregistré avant modification : réinstallé pour l'utilisateur, réactivé ou de nouveau désactivé. La session doit venir du même modèle, du même build et du même utilisateur Android. Les données d'une application désinstallée ne sont pas restaurées.
-5. **Action unique :** `python main.py --actions` reste disponible pour un seul package, avec les mêmes garde-fous (elle refuse aussi de désinstaller une application qui n'est pas préinstallée). Réactiver et restaurer ne sont jamais bloqués par la politique de protection : ils ne font que ramener un package vers son état d'origine.
+5. **Action unique :** `python main.py --actions` reste disponible pour un seul package, avec les mêmes garde-fous (elle refuse aussi de désinstaller une application qui n'est pas préinstallée). Réactiver n'est jamais bloqué par la politique de protection ; restaurer un package vers l'état « désactivé » l'est pour les packages protégés.
 
 Chaque session est enregistrée dans `sessions/` (état avant, journal de chaque opération, sans numéro de série) ; ce dossier est exclu de Git. Voir `docs/REVUE_SECURITE.md`.
 
@@ -290,7 +290,7 @@ python main.py --restore-session sessions\20261219T160000Z
 # tapez CONFIRMER RESTAURER 1
 ~~~
 
-`--dry-run` affiche ce qui serait restauré sans rien modifier, et `--package com.android.egg` limite la restauration à un seul package. La restauration refuse d'agir si le modèle, le build ou l'utilisateur Android ne correspond pas à la session.
+`--dry-run` affiche ce qui serait restauré sans rien modifier, et `--package com.android.egg` limite la restauration à un seul package. La restauration refuse d'agir si l'appareil (fabricant, modèle, version Android, build) ou l'utilisateur Android ne correspond pas à la session. Elle refuse aussi tout package absent de l'inventaire enregistré dans la session ou dont l'état y est différent, et tout package protégé à remettre en « désactivé » : n'utilisez que des sessions créées par vous.
 
 ### À la main, si le programme ne répond plus
 
