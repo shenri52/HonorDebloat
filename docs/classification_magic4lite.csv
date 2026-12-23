@@ -4,13 +4,13 @@ L;Risque faible;haute;com.android.dreams.phototable;Économiseur d'écran photo 
 L;Risque faible;haute;com.android.egg;Easter egg Android.;;oui;2026-12-19
 L;Risque faible;haute;com.android.htmlviewer;Visionneuse de fichiers HTML locaux.;;oui;2026-12-20
 L;Risque faible;haute;com.android.wallpaper.livepicker;Fonds d'écran animés (déjà désactivé).;;non;
-L;Risque faible;moyenne;com.google.android.feedback;Envoi de retours à Google.;;non;
+L;Risque faible;moyenne;com.google.android.feedback;Envoi de retours à Google.;;oui;2026-12-23
 L;Risque faible;haute;com.google.android.printservice.recommendation;Recommandations de services d'impression.;;oui;2026-12-21
-L;Risque faible;moyenne;com.hihonor.linktowindowsservice;Liaison avec Windows.;link_to_windows;non;
+L;Risque faible;moyenne;com.hihonor.linktowindowsservice;Liaison avec Windows.;link_to_windows;oui;2026-12-23
 L;Risque faible;haute;com.hihonor.mmitest;Outil de test en usine.;;oui;2026-12-21
 L;Risque faible;moyenne;com.hihonor.pcassistant;Assistant PC.;link_to_windows;oui;2026-12-23
 L;Risque faible;moyenne;com.hihonor.printservice;Service d'impression HONOR.;;oui;2026-12-23
-L;Risque faible;moyenne;com.microsoftsdk.crossdeviceservicebroker;Liaison Microsoft « Link to Windows ».;link_to_windows;non;
+L;Risque faible;moyenne;com.microsoftsdk.crossdeviceservicebroker;Liaison Microsoft « Link to Windows ».;link_to_windows;oui;2026-12-23
 O;Application optionnelle;haute;com.android.chrome;Navigateur Chrome : à garder si c'est votre seul navigateur.;;non;
 O;Application optionnelle;haute;com.google.android.apps.accessibility.voiceaccess;Voice Access (déjà désactivé).;;non;
 O;Application optionnelle;haute;com.google.android.apps.docs;Google Drive.;;non;

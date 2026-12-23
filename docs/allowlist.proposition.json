@@ -25,7 +25,8 @@
       ],
       "note": "Envoi de retours à Google.",
       "confidence": "moyenne",
-      "verified_on_device": false
+      "verified_on_device": true,
+      "verified_date": "2026-12-23"
     },
     "com.google.android.printservice.recommendation": {
       "actions": [
@@ -42,7 +43,8 @@
       ],
       "note": "Liaison avec Windows.",
       "confidence": "moyenne",
-      "verified_on_device": false,
+      "verified_on_device": true,
+      "verified_date": "2026-12-23",
       "group": "link_to_windows"
     },
     "com.hihonor.mmitest": {
@@ -79,7 +81,8 @@
       ],
       "note": "Liaison Microsoft « Link to Windows ».",
       "confidence": "moyenne",
-      "verified_on_device": false,
+      "verified_on_device": true,
+      "verified_date": "2026-12-23",
       "group": "link_to_windows"
     }
   }

@@ -78,6 +78,9 @@ class ClassificationTests(unittest.TestCase):
             "com.hihonor.mmitest": "2026-12-21",
             "com.hihonor.pcassistant": "2026-12-23",
             "com.hihonor.printservice": "2026-12-23",
+            "com.google.android.feedback": "2026-12-23",
+            "com.hihonor.linktowindowsservice": "2026-12-23",
+            "com.microsoftsdk.crossdeviceservicebroker": "2026-12-23",
         })
         for package in VERIFIED_ON_DEVICE:
             with self.subTest(package=package):
