@@ -12,8 +12,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PRIVATE_PREFIXES = ("local_data/", "reports/", "sessions/", "apk/")
 ALLOWED = {"reports/.gitkeep"}
-PRIVATE_SUFFIXES = (".zip", ".log")
-REQUIRED_IGNORE_RULES = ("local_data/", "sessions/", "reports/*", ".env", "*.zip", "*.log")
+PRIVATE_SUFFIXES = (".zip", ".log", ".apk", ".aab", ".jks", ".keystore", ".pem", ".p12", ".pfx")
+REQUIRED_IGNORE_RULES = (
+    "local_data/", "sessions/", "reports/*", ".env", "*.zip", "*.log",
+    "*.apk", "build/", ".gradle/", "*.jks", "*.keystore", "*.pem", "*.p12", "*.pfx", ".env.*",
+)
 
 
 def tracked_files():
@@ -34,6 +37,7 @@ class RepoHygieneTests(unittest.TestCase):
                 name.startswith(PRIVATE_PREFIXES)
                 or name.endswith(PRIVATE_SUFFIXES)
                 or Path(name).name == ".env"
+                or (Path(name).name.startswith(".env.") and not name.endswith(".example"))
             )
         ]
         self.assertEqual(offenders, [], "Fichiers privés suivis par Git : retirez-les "

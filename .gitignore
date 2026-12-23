@@ -10,3 +10,17 @@ sessions/
 local_data/
 apk/
 *.zip
+
+# Clés, secrets et fichiers Android générés : ne jamais publier
+*.apk
+*.aab
+build/
+.gradle/
+local.properties
+*.jks
+*.keystore
+*.pem
+*.p12
+*.pfx
+.env.*
+!.env.example
