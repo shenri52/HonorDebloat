@@ -36,14 +36,6 @@
       "verified_on_device": true,
       "verified_date": "2026-12-21"
     },
-    "com.hihonor.android.upgradeguide": {
-      "actions": [
-        "disable"
-      ],
-      "note": "Guide affiché après une mise à jour. Constaté sur l'appareil (2026-12-23) : sa désactivation coupe les mises à jour par Wi-Fi.",
-      "confidence": "moyenne",
-      "verified_on_device": false
-    },
     "com.hihonor.linktowindowsservice": {
       "actions": [
         "disable"

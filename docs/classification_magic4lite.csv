@@ -6,7 +6,6 @@ L;Risque faible;haute;com.android.htmlviewer;Visionneuse de fichiers HTML locaux
 L;Risque faible;haute;com.android.wallpaper.livepicker;Fonds d'écran animés (déjà désactivé).;;non;
 L;Risque faible;moyenne;com.google.android.feedback;Envoi de retours à Google.;;non;
 L;Risque faible;haute;com.google.android.printservice.recommendation;Recommandations de services d'impression.;;oui;2026-12-21
-L;Risque faible;moyenne;com.hihonor.android.upgradeguide;Guide affiché après une mise à jour. Constaté sur l'appareil (2026-12-23) : sa désactivation coupe les mises à jour par Wi-Fi.;;non;
 L;Risque faible;moyenne;com.hihonor.linktowindowsservice;Liaison avec Windows.;link_to_windows;non;
 L;Risque faible;haute;com.hihonor.mmitest;Outil de test en usine.;;oui;2026-12-21
 L;Risque faible;moyenne;com.hihonor.pcassistant;Assistant PC.;link_to_windows;oui;2026-12-23
@@ -57,6 +56,7 @@ M;Risque modéré;moyenne;com.hihonor.android.instantshare;Partage rapide entre 
 M;Risque modéré;moyenne;com.hihonor.android.mirrorshare;Duplication d'écran.;;non;
 M;Risque modéré;moyenne;com.hihonor.android.projectmenu;Projection d'écran.;;non;
 M;Risque modéré;moyenne;com.hihonor.android.thememanager;Thèmes (déjà désactivé).;;non;
+M;Risque modéré;moyenne;com.hihonor.android.upgradeguide;"Guide affiché après une mise à jour. Constaté sur l'appareil (2026-12-23) : sa désactivation coupe les mises à jour par Wi-Fi ; à ne désactiver que si vous ne recevez plus de mises à jour.";;non;
 M;Risque modéré;moyenne;com.hihonor.assistant;Assistant HONOR (déjà désactivé).;;non;
 M;Risque modéré;moyenne;com.hihonor.audioaccessorymanager;Accessoires audio.;;non;
 M;Risque modéré;moyenne;com.hihonor.autoinstallapkfrommcc;Installation automatique d'applications selon l'opérateur.;;non;

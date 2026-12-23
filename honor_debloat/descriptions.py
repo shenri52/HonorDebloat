@@ -155,7 +155,7 @@ PACKAGE_DESCRIPTIONS = {
     # HONOR packages identified from cross-device references; roles may vary by firmware
     "com.hihonor.android.FloatTasks": "Composant HONOR associé au dock flottant ou à la navigation flottante (NaviDot).",
     "com.hihonor.android.magicx.media.audioengine": "Moteur audio HONOR associé au traitement des effets audio ; fonctions exactes dépendantes du firmware.",
-    "com.hihonor.android.upgradeguide": "Guide HONOR associé à la présentation ou à l'accompagnement de la mise à niveau et de la configuration.",
+    "com.hihonor.android.upgradeguide": "Guide HONOR associé à la présentation ou à l'accompagnement de la mise à niveau et de la configuration. Constaté sur l'appareil : sa désactivation coupe les mises à jour par Wi-Fi.",
     "com.hihonor.assetsyncservice": "Service associé à la synchronisation HONOR et à certains contrôles de sécurité des services cloud.",
     "com.hihonor.audioaccessorymanager": "Gestionnaire HONOR pour certains accessoires audio compatibles.",
     "com.hihonor.autoinstallapkfrommcc": "Composant HONOR associé à l'installation d'applications selon les informations de l'opérateur mobile (MCC) ; rôle exact à confirmer.",

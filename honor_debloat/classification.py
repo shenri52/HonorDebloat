@@ -133,9 +133,10 @@ _ROWS = [
     ("com.hihonor.android.mirrorshare", MODERATE, MID, "Duplication d'écran."),
     ("com.hihonor.android.projectmenu", MODERATE, MID, "Projection d'écran."),
     ("com.hihonor.android.thememanager", MODERATE, MID, "Thèmes (déjà désactivé)."),
-    ("com.hihonor.android.upgradeguide", LOW, MID,
+    ("com.hihonor.android.upgradeguide", MODERATE, MID,
      "Guide affiché après une mise à jour. Constaté sur l'appareil (2026-12-23) : "
-     "sa désactivation coupe les mises à jour par Wi-Fi."),
+     "sa désactivation coupe les mises à jour par Wi-Fi ; à ne désactiver que si vous "
+     "ne recevez plus de mises à jour."),
     ("com.hihonor.assetsync", KEEP, MID, "Synchronisation de ressources système."),
     ("com.hihonor.assistant", MODERATE, MID, "Assistant HONOR (déjà désactivé)."),
     ("com.hihonor.audioaccessorymanager", MODERATE, MID, "Accessoires audio."),
