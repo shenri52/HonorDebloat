@@ -15,7 +15,7 @@ from .actions import (
 )
 from .adb import AdbError
 from .classification import CLASSIFICATION, GROUPS, VERIFIED_ON_DEVICE
-from .protection import is_action_blocked
+from .protection import is_action_blocked, is_protected
 from .session import Session, SessionError
 
 ACTION_LABELS = {
@@ -289,6 +289,22 @@ def run_clean_mode(
     return 1 if failures else 0
 
 
+def _restore_refusal(package: str, target, snapshot: dict) -> str | None:
+    """Raison de refuser une restauration lue dans le journal, ou None si elle est acceptable.
+
+    Le journal est un fichier local modifiable : on ne lui fait pas confiance seul.
+    Chaque restauration doit correspondre à l'inventaire enregistré au début de la session,
+    et un package protégé ne peut jamais être remis à l'état « désactivé ».
+    """
+    if package not in snapshot:
+        return "absent de l'inventaire enregistré au début de la session."
+    if not isinstance(target, dict) or snapshot[package] != target.get("enabled"):
+        return "état d'origine incohérent avec l'inventaire de la session (journal modifié ?)."
+    if target.get("enabled") is False and is_protected(package):
+        return "package protégé : il ne peut pas être remis à l'état « désactivé »."
+    return None
+
+
 def run_restore_mode(
     adb,
     serial: str,
@@ -306,16 +322,22 @@ def run_restore_mode(
         session = Session.load(session_path)
         meta = session.meta
         targets = session.original_states()
+        snapshot = session.inventory_snapshot()
     except SessionError as exc:
         print_fn(f"Erreur session : {exc}")
         return 1
 
     saved = meta["device"]
-    if saved.get("model") != device.get("model") or saved.get("build") != device.get("build"):
+    differing = [k for k in ("model", "build") if saved.get(k) != device.get(k)]
+    differing += [
+        k for k in ("manufacturer", "device", "product", "android_version")
+        if saved.get(k) is not None and saved.get(k) != device.get(k)
+    ]
+    if differing:
         print_fn(
             f"Restauration refusée : la session vient de {saved.get('model')} / "
             f"{saved.get('build')}, l'appareil connecté est {device.get('model')} / "
-            f"{device.get('build')}."
+            f"{device.get('build')}. Champs différents : {', '.join(differing)}."
         )
         return 2
     if meta.get("android_user_id") != inventory["android_user_id"]:
@@ -327,6 +349,19 @@ def run_restore_mode(
     if not targets:
         print_fn("Rien à restaurer.")
         return 0
+
+    refused = {}
+    for package, state in list(targets.items()):
+        reason = _restore_refusal(package, state, snapshot)
+        if reason:
+            refused[package] = reason
+            del targets[package]
+    for package, reason in refused.items():
+        print_fn(f"  ✘ REFUSÉ : {package} — {reason}")
+        session.log(package=package, action="restore_refused", ok=False, error=reason)
+    if not targets:
+        print_fn("Aucun package ne peut être restauré depuis cette session.")
+        return 2
 
     print_fn("Packages qui seront ramenés à leur état d'origine :")
     for package, state in targets.items():
@@ -350,9 +385,9 @@ def run_restore_mode(
             result = restore_to_state(adb, serial, user_id, package, target)
             entry.update(ok=True, before=result["before"], after=result["after"])
             print_fn(f"  ✔ restauré : {package}")
-        except (AdbError, ValueError) as exc:
+        except (AdbError, ValueError, PermissionError) as exc:
             failures += 1
             entry.update(ok=False, error=str(exc))
             print_fn(f"  ✘ {package} — {exc}")
         session.log(**entry)
-    return 1 if failures else 0
+    return 1 if failures or refused else 0

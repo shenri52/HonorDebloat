@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 
 from .adb import AdbClient, AdbError
-from .protection import is_action_blocked
+from .protection import is_action_blocked, is_protected
 
 _PACKAGE_RE = re.compile(r"^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*$")
 
@@ -21,9 +21,10 @@ def _validate_target(user_id: int | str, package: str) -> str:
 def _authorize(package: str, action: str, allowlist=None) -> None:
     """Gate for actions that REMOVE or DISABLE something.
 
-    Recovery operations (enable, restore, restore_to_state) are deliberately not
-    gated: they only bring a package back toward its factory state, and blocking
-    them would trap the user with a package they can no longer re-enable.
+    Recovery operations that bring a package back (enable, restore) are deliberately
+    not gated: blocking them would trap the user with a package they can no longer
+    re-enable. Putting a package back to « disabled » is a disable like any other:
+    restore_to_state refuses it for protected packages (see there).
     """
     if is_action_blocked(package, action, allowlist):
         raise PermissionError(
@@ -234,8 +235,11 @@ def restore_to_state(
 ) -> dict:
     """Bring a package back to a state recorded before a modification.
 
-    Recovery operation (not gated). Reinstalls for the user if needed, then
-    re-enables or re-disables to match the recorded state, and verifies it.
+    Reinstalls for the user if needed, then re-enables or re-disables to match the
+    recorded state, and verifies it. Bringing a package back is never gated, but the
+    record comes from a local file that can be edited: returning a package to
+    « disabled » is refused for protected packages, so a forged session cannot be
+    used to disable one.
     """
     user = _validate_target(user_id, package)
     if (
@@ -247,6 +251,11 @@ def restore_to_state(
     if not target["installed"]:
         raise ValueError(
             f"{package} était absent à l'origine : rien à restaurer."
+        )
+    if not target["enabled"] and is_protected(package):
+        raise PermissionError(
+            f"Restauration refusée pour {package} : package protégé, il ne peut pas "
+            "être remis à l'état « désactivé »."
         )
 
     before = package_state(adb, serial, user, package)

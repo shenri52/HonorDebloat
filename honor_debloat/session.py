@@ -93,6 +93,25 @@ class Session:
                 raise SessionError(f"journal.jsonl ligne {number} corrompue.") from exc
         return result
 
+    def inventory_snapshot(self) -> dict[str, object]:
+        """{package: enabled} tel qu'enregistré au début de la session.
+
+        Sert à vérifier qu'une restauration lue dans le journal correspond bien à un
+        package vu par l'outil, dans l'état où il l'a vu.
+        """
+        path = self.path / "before_inventory.json"
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise SessionError(f"before_inventory.json illisible : {exc}") from exc
+        if not isinstance(data, list):
+            raise SessionError("before_inventory.json invalide.")
+        return {
+            item["package"]: item.get("enabled")
+            for item in data
+            if isinstance(item, dict) and isinstance(item.get("package"), str)
+        }
+
     def original_states(self) -> dict[str, dict]:
         """État d'origine de chaque package modifié = le plus ancien « before » enregistré.
 

@@ -151,6 +151,11 @@ def get_protection(package: str) -> ProtectionRule:
     )
 
 
+def is_protected(package: str) -> bool:
+    """True si le package a une règle de protection stricte ou préventive."""
+    return get_protection(package).level in {ProtectionLevel.STRICT, ProtectionLevel.PREVENTIVE}
+
+
 def is_action_blocked(package: str, action: str | None = None, allowlist=None) -> bool:
     """Return whether an action must be blocked for this package.
 
