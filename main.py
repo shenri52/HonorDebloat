@@ -411,6 +411,7 @@ def main():
             return run_catalog_review()
 
         adb = AdbClient(args.adb)
+        print(f"ADB utilisé : {adb.executable}")
         selected = select_device(adb, args.serial)
 
         # Le numéro de série reste uniquement dans la session ADB.
