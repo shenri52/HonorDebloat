@@ -4,7 +4,7 @@ HonorDebloat est un **prototype expérimental** maintenu par un particulier. Il 
 
 ## Signaler une vulnérabilité
 
-Utilisez le signalement privé de GitHub : onglet **Security**, puis **Report a vulnerability**. N'ouvrez pas d'issue publique contenant les détails d'une faille.
+Utilisez le signalement privé de GitHub : onglet **Security**, page **Advisories**, bouton **Report a vulnerability**. N'ouvrez pas d'issue publique contenant les détails d'une faille.
 
 Indiquez la version ou le commit, ce que vous avez observé, et une façon de le reproduire. Le projet est maintenu sur le temps libre d'une personne : aucun délai de réponse n'est garanti, mais chaque signalement est lu.
 
