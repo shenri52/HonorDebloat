@@ -1,6 +1,6 @@
 # Revue de sécurité des chemins d'action
 
-Périmètre : `honor_debloat/actions.py`, `adb.py`, `protection.py`, `main.py` (mode actions) et les modules ajoutés (`allowlist.py`, `session.py`, `cleaner.py`). Revue de code et tests sur appareil **simulé** uniquement ; rien n'a été exécuté sur un téléphone réel.
+Périmètre : `honor_debloat/actions.py`, `adb.py`, `protection.py`, `main.py` (mode actions) et les modules ajoutés (`allowlist.py`, `session.py`, `cleaner.py`). La revue de sécurité et les tests associés ont été réalisés sur appareil **simulé** uniquement ; aucun scénario de cette revue n'a été exécuté sur un téléphone réel. Cela ne contredit pas les essais fonctionnels distincts décrits dans le README : la désactivation a été validée sur neuf packages du HONOR Magic4 Lite, et la restauration sur un seul. La désinstallation n'a pas été validée sur appareil réel et reste expérimentale.
 
 ## Points solides à conserver
 
