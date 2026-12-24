@@ -130,7 +130,11 @@ class CleanModeTests(Base):
         self.assertFalse(self.adb.pkgs["com.example.a"]["installed"])
         self.assertTrue(self.adb.pkgs["com.example.b"]["disabled"])
         (session_dir,) = self.sessions()
-        entries = Session.load(session_dir).entries()
+        all_entries = Session.load(session_dir).entries()
+        # Chaque action est annoncée (« pending ») avant d'être exécutée, puis conclue.
+        self.assertEqual([e["status"] for e in all_entries],
+                         ["pending", "done", "pending", "done"])
+        entries = [e for e in all_entries if e["status"] == "done"]
         self.assertEqual([e["package"] for e in entries], ["com.example.a", "com.example.b"])
         self.assertTrue(all(e["ok"] for e in entries))
         self.assertEqual(entries[0]["before"], {"installed": True, "enabled": True})
@@ -142,7 +146,9 @@ class CleanModeTests(Base):
         self.assertEqual(code, 1)
         self.assertFalse(self.adb.pkgs["com.example.user"]["disabled"])
         (session_dir,) = self.sessions()
-        entries = Session.load(session_dir).entries()
+        all_entries = Session.load(session_dir).entries()
+        self.assertEqual([e["status"] for e in all_entries], ["pending", "failed"])
+        entries = [e for e in all_entries if e["status"] == "failed"]
         self.assertEqual(len(entries), 1)
         self.assertFalse(entries[0]["ok"])
         self.assertIn("error", entries[0])

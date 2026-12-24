@@ -16,7 +16,7 @@ from .actions import (
 from .adb import AdbError
 from .classification import CLASSIFICATION, GROUPS, VERIFIED_ON_DEVICE
 from .protection import is_action_blocked, is_protected
-from .session import Session, SessionError
+from .session import Session, SessionError, redact
 
 ACTION_LABELS = {
     "disable": "DÉSACTIVER",
@@ -153,6 +153,54 @@ def _compatible(device: dict, print_fn) -> bool:
     return True
 
 
+def apply_logged(
+    adb,
+    serial: str,
+    user_id,
+    session: Session,
+    package: str,
+    action: str,
+    *,
+    allowlist,
+    clear_cache: bool = True,
+    operations: dict | None = None,
+    state_fn=None,
+) -> dict:
+    """Exécute UNE désactivation ou désinstallation en la journalisant avant et après.
+
+    Moteur commun à `--clean` et `--actions`. L'intention est écrite dans le journal
+    (statut « pending », avec l'état d'origine) AVANT la commande ADB : si le programme est
+    interrompu entre la commande et la conclusion, le package reste restaurable.
+    Retourne l'entrée finale ; `ok` dit si l'action a réussi, `blocked` si la politique de
+    protection l'a refusée.
+    """
+    operations = operations or {"disable": disable_package, "uninstall": uninstall_package}
+    state_fn = state_fn or package_state
+    entry = {"package": package, "action": action, "user_id": user_id}
+    try:
+        entry["before"] = state_fn(adb, serial, user_id, package)
+        session.log(**entry, status="pending")
+        kwargs = {"allowlist": allowlist}
+        if action == "disable":
+            kwargs["clear_cache"] = clear_cache
+        result = operations[action](adb, serial, user_id, package, **kwargs)
+        entry.update(
+            ok=True,
+            after=state_fn(adb, serial, user_id, package),
+            cache_status=result.get("cache_status"),
+        )
+    except (AdbError, PermissionError, ValueError) as exc:
+        entry.update(ok=False, error=redact(exc, serial))
+        entry["blocked"] = isinstance(exc, PermissionError)
+        try:
+            entry["after"] = state_fn(adb, serial, user_id, package)
+        except (AdbError, ValueError):
+            entry["after"] = None
+    entry["status"] = "done" if entry["ok"] else "failed"
+    session.log(**entry)
+    return entry
+
+
 def run_clean_mode(
     adb,
     serial: str,
@@ -233,31 +281,17 @@ def run_clean_mode(
     failed_index = None
     for index, (row, action) in enumerate(plan):
         package = row["package"]
-        entry = {"package": package, "action": action, "user_id": user_id}
-        try:
-            entry["before"] = package_state(adb, serial, user_id, package)
-            operation = disable_package if action == "disable" else uninstall_package
-            kwargs = {"allowlist": allowlist}
-            if action == "disable":
-                kwargs["clear_cache"] = clear_cache
-            result = operation(adb, serial, user_id, package, **kwargs)
-            entry.update(
-                ok=True,
-                after=package_state(adb, serial, user_id, package),
-                cache_status=result.get("cache_status"),
-            )
+        entry = apply_logged(
+            adb, serial, user_id, session, package, action,
+            allowlist=allowlist, clear_cache=clear_cache,
+        )
+        if entry["ok"]:
             applied.append(package)
             print_fn(f"  ✔ {ACTION_LABELS[action]} : {package}")
-        except (AdbError, PermissionError, ValueError) as exc:
+        else:
             failures += 1
             failed_index = index
-            entry.update(ok=False, error=str(exc))
-            try:
-                entry["after"] = package_state(adb, serial, user_id, package)
-            except (AdbError, ValueError):
-                entry["after"] = None
-            print_fn(f"  ✘ {ACTION_LABELS[action]} : {package} — {exc}")
-        session.log(**entry)
+            print_fn(f"  ✘ {ACTION_LABELS[action]} : {package} — {entry['error']}")
         if failures:
             skipped = len(plan) - index - 1
             if skipped:
@@ -323,6 +357,7 @@ def run_restore_mode(
         meta = session.meta
         targets = session.original_states()
         snapshot = session.inventory_snapshot()
+        interrupted = session.interrupted()
     except SessionError as exc:
         print_fn(f"Erreur session : {exc}")
         return 1
@@ -350,6 +385,18 @@ def run_restore_mode(
         print_fn("Rien à restaurer.")
         return 0
 
+    if session.damaged_lines:
+        print_fn(
+            f"ATTENTION : {session.damaged_lines} ligne(s) du journal illisible(s) ou incomplète(s) "
+            "ont été ignorées (arrêt brutal du programme ?). Le reste est restauré normalement."
+        )
+    if interrupted:
+        print_fn(
+            "ATTENTION : opération interrompue détectée pour : " + ", ".join(interrupted)
+            + ". Le programme s'est arrêté pendant la modification ; ces packages sont "
+            "restaurés comme les autres."
+        )
+
     refused = {}
     for package, state in list(targets.items()):
         reason = _restore_refusal(package, state, snapshot)
@@ -358,7 +405,8 @@ def run_restore_mode(
             del targets[package]
     for package, reason in refused.items():
         print_fn(f"  ✘ REFUSÉ : {package} — {reason}")
-        session.log(package=package, action="restore_refused", ok=False, error=reason)
+        if not dry_run:  # une simulation ne doit rien écrire dans le journal
+            session.log(package=package, action="restore_refused", ok=False, error=reason)
     if not targets:
         print_fn("Aucun package ne peut être restauré depuis cette session.")
         return 2

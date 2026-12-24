@@ -47,9 +47,16 @@ class SessionTests(unittest.TestCase):
     def test_load_rejects_missing_and_corrupt(self):
         with self.assertRaises(SessionError):
             Session.load(Path(self.tmp.name) / "nope")
-        (self.session.path / "journal.jsonl").write_text("{pas json\n", encoding="utf-8")
-        with self.assertRaises(SessionError):
-            Session.load(self.session.path).entries()
+
+    def test_corrupt_journal_lines_are_skipped_and_counted(self):
+        good = {"package": "com.example.a", "action": "disable",
+                "before": {"installed": True, "enabled": True}}
+        (self.session.path / "journal.jsonl").write_text(
+            json.dumps(good) + "\n{pas json\n[1, 2]\n", encoding="utf-8")
+        session = Session.load(self.session.path)
+        self.assertEqual(session.entries(), [good])
+        self.assertEqual(session.damaged_lines, 2)
+        self.assertEqual(session.original_states(), {"com.example.a": good["before"]})
 
     def test_unsupported_schema_is_rejected(self):
         (self.session.path / "session.json").write_text(

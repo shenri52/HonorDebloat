@@ -6,6 +6,7 @@ le build, la version d'Android et l'identifiant d'utilisateur Android.
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -18,9 +19,21 @@ class SessionError(ValueError):
     """Session absente, incomplète ou corrompue."""
 
 
+def redact(text, serial: str | None = None) -> str:
+    """Masque le numéro de série et les suites de 15 chiffres (IMEI) avant journalisation.
+
+    Les messages d'erreur d'ADB peuvent citer l'appareil (« device 'XXXX' not found »).
+    """
+    text = str(text)
+    if serial and len(serial) >= 4:
+        text = text.replace(serial, "<serial>")
+    return re.sub(r"\b\d{15}\b", "<identifiant>", text)
+
+
 class Session:
     def __init__(self, path: Path | str):
         self.path = Path(path)
+        self.damaged_lines = 0
 
     # ---- création / chargement -------------------------------------------------
     @classmethod
@@ -80,18 +93,42 @@ class Session:
             handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
     def entries(self) -> list[dict]:
+        """Entrées lisibles du journal. Les lignes illisibles sont ignorées et comptées.
+
+        Une interruption brutale peut laisser une dernière ligne tronquée : elle ne doit pas
+        empêcher de restaurer tout le reste. `damaged_lines` permet d'en avertir l'utilisateur.
+        """
+        self.damaged_lines = 0
         journal = self.path / "journal.jsonl"
         if not journal.is_file():
             return []
         result = []
-        for number, line in enumerate(journal.read_text(encoding="utf-8").splitlines(), 1):
+        for line in journal.read_text(encoding="utf-8").splitlines():
             if not line.strip():
                 continue
             try:
-                result.append(json.loads(line))
-            except json.JSONDecodeError as exc:
-                raise SessionError(f"journal.jsonl ligne {number} corrompue.") from exc
+                entry = json.loads(line)
+            except json.JSONDecodeError:
+                self.damaged_lines += 1
+                continue
+            if isinstance(entry, dict):
+                result.append(entry)
+            else:
+                self.damaged_lines += 1
         return result
+
+    def interrupted(self) -> list[str]:
+        """Packages dont l'opération a été annoncée (« pending ») mais jamais conclue."""
+        open_operations: dict[str, bool] = {}
+        for entry in self.entries():
+            package = entry.get("package")
+            if not isinstance(package, str):
+                continue
+            if entry.get("status") == "pending":
+                open_operations[package] = True
+            elif entry.get("status") in ("done", "failed"):
+                open_operations.pop(package, None)
+        return list(open_operations)
 
     def inventory_snapshot(self) -> dict[str, object]:
         """{package: enabled} tel qu'enregistré au début de la session.
@@ -120,7 +157,12 @@ class Session:
         """
         states: dict[str, dict] = {}
         for entry in self.entries():
-            if entry.get("action") in MODIFYING_ACTIONS and isinstance(entry.get("before"), dict):
+            if entry.get("action") not in MODIFYING_ACTIONS:
+                continue
+            if not isinstance(entry.get("package"), str):
+                self.damaged_lines += 1  # entrée incomplète : ignorée, jamais fatale
+                continue
+            if isinstance(entry.get("before"), dict):
                 states.setdefault(entry["package"], entry["before"])
         return states
 
