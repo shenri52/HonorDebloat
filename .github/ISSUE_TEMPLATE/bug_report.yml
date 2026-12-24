@@ -1,0 +1,37 @@
+name: Signaler un bug
+description: Le programme plante ou se comporte de façon inattendue.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Ne collez jamais** de numéro de série, d'IMEI, de rapport complet (`reports/`), de session (`sessions/`) ni de sortie brute de `dumpsys` ou de `pm list packages`.
+  - type: textarea
+    id: what
+    attributes:
+      label: Ce qui s'est passé
+      description: La commande lancée, ce que vous attendiez, ce que vous avez obtenu.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Message affiché
+      description: Copiez seulement le message d'erreur, après avoir retiré tout identifiant.
+      render: text
+  - type: input
+    id: device
+    attributes:
+      label: Modèle et version de MagicOS
+      placeholder: "HONOR Magic4 Lite (ANY-LX1), build 7.1.0.250"
+  - type: input
+    id: python
+    attributes:
+      label: Version de Python et de Windows
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Confidentialité
+      options:
+        - label: Je n'ai joint ni numéro de série, ni IMEI, ni rapport ou session complets.
+          required: true

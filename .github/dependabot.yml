@@ -1,0 +1,7 @@
+version: 2
+updates:
+  # Propose une mise à jour (avec le nouveau SHA) quand une action GitHub fixée sort une version corrigée.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

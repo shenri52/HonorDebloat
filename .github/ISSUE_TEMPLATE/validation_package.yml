@@ -1,0 +1,52 @@
+name: Valider un package sur mon appareil
+description: Partager le résultat d'un essai de désactivation (ou de désinstallation, expérimentale).
+labels: ["validation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Un package n'est marqué « validé » dans le projet qu'après un essai sur un téléphone réel. Merci de ne partager **aucun** numéro de série, IMEI ou rapport complet.
+  - type: input
+    id: package
+    attributes:
+      label: Package testé
+      placeholder: com.exemple.application
+    validations:
+      required: true
+  - type: checkboxes
+    id: operations
+    attributes:
+      label: Opérations testées
+      options:
+        - label: Désactivation
+        - label: Réactivation / restauration de la session
+        - label: Désinstallation (expérimentale, risque de perte de données)
+  - type: input
+    id: device
+    attributes:
+      label: Modèle, version de MagicOS et build
+      placeholder: "HONOR Magic4 Lite (ANY-LX1), build 7.1.0.250"
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Résultat
+      options:
+        - Aucun problème constaté
+        - Une fonction ne marche plus
+        - Autre
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Fonctions vérifiées et observations
+      description: Par exemple appels, SMS, Wi-Fi, Bluetooth, notifications, mises à jour. Indiquez la durée d'usage.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Confidentialité
+      options:
+        - label: Je n'ai joint ni numéro de série, ni IMEI, ni rapport ou session complets.
+          required: true

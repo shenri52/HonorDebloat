@@ -1,0 +1,25 @@
+# Journal des modifications
+
+Le projet n'a pas encore de version publiée. Ce journal regroupe les évolutions notables.
+
+## Non publié
+
+### Sécurité et fiabilité
+- Une restauration lue dans une session ne peut plus remettre un package protégé à l'état « désactivé » (session falsifiée). Chaque restauration est rattachée à l'inventaire enregistré dans la session, et le contrôle de compatibilité compare aussi la version d'Android, le fabricant, l'appareil et le produit.
+- Le journal est écrit **avant** chaque action : une interruption brutale laisse une opération restaurable. Les lignes de journal tronquées ou incomplètes sont ignorées avec un avertissement.
+- `--actions` utilise le même moteur journalisé que `--clean` : toute désactivation ou désinstallation crée une session restaurable.
+- La désinstallation est limitée aux applications préinstallées dans le moteur d'action lui-même, et une réponse ADB vide n'est plus prise pour un package absent.
+- Les messages d'erreur sont débarrassés du numéro de série avant d'être journalisés.
+- Le chemin de l'ADB utilisé est affiché au démarrage.
+
+### Utilisation
+- Résumé d'arrêt détaillé quand une action échoue en `--clean`, avec la commande exacte de reprise.
+- Avertissements non bloquants : package non validé sur appareil, groupe de packages liés traité en partie, désinstallation (perte de données, jamais validée sur appareil réel).
+- Le classement expose la confiance, le statut « validé sur appareil » (désactivation) avec sa date, et les groupes de packages liés. Neuf packages sont validés à ce jour sur un HONOR Magic4 Lite.
+- Les inventaires affichent le risque issu du classement ; deux exports dans la même seconde ne s'écrasent plus.
+
+### Projet
+- Licence MIT, `SECURITY.md`, `CONTRIBUTING.md`, formulaires d'issues, Dependabot pour les actions GitHub.
+- Workflows : permissions minimales et actions fixées par SHA ; le workflow Android se déclenche sur `main`.
+- Compagnon Android : `minSdk` relevé à 24, avertissement de confidentialité sur `QUERY_ALL_PACKAGES`, test garantissant qu'aucune autre permission (Internet notamment) n'est demandée.
+- Tests de CI : aucun fichier privé suivi par Git, règles `.gitignore` obligatoires.
