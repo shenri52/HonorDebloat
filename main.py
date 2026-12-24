@@ -424,7 +424,18 @@ def run_catalog_review(path=Path("local_data/package_review_detaille.csv")):
                     break
 
 
+def make_console_safe(streams=None) -> None:
+    """Évite qu'un caractère Unicode (✔, ✘, é…) fasse planter l'affichage sur une console
+    Windows ancienne : un caractère non affichable devient « ? » au lieu d'une exception."""
+    for stream in streams or (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+
 def main():
+    make_console_safe()
     args = parse_args()
 
     try:

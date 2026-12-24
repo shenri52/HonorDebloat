@@ -1,5 +1,6 @@
 ﻿"""Read-only package inventory using Android package-manager listing commands."""
 from .adb import AdbClient, AdbError
+from .classification import CLASSIFICATION
 from .descriptions import describe_package
 
 
@@ -58,6 +59,18 @@ def classify_package(name: str, user_packages: set[str],
     }
 
 
+_RISK_NAMES = {"L": "low", "M": "moderate", "K": "keep"}
+
+
+def risk_of(package: str) -> str:
+    """Niveau de risque issu du classement fourni (docs/classification_magic4lite.csv).
+
+    « unassessed » = package absent du classement. Ce n'est qu'une analyse documentaire.
+    """
+    info = CLASSIFICATION.get(package)
+    return _RISK_NAMES.get(info["tier"], "unassessed") if info else "unassessed"
+
+
 def collect_inventory(adb: AdbClient, serial: str, device: dict) -> dict:
     user_id = adb.shell(serial, "am", "get-current-user").strip()
     if not user_id.isdigit():
@@ -96,7 +109,7 @@ def collect_inventory(adb: AdbClient, serial: str, device: dict) -> dict:
             **classification,
             "enabled": not disabled,
             "state": "disabled" if disabled else "enabled_or_default",
-            "risk": "unassessed",
+            "risk": risk_of(name),
             "selected": False,
         })
 
@@ -113,6 +126,6 @@ def collect_inventory(adb: AdbClient, serial: str, device: dict) -> dict:
             "modifications_performed": False,
             "serial_exported": False,
             "automatic_selection": False,
-            "risk_assessment": "not_implemented",
+            "risk_assessment": "classification_file",
         },
     }
