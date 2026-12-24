@@ -7,7 +7,10 @@ class MultiFakeAdb:
 
     def __init__(self, packages):
         # packages: {nom: {"installed": bool, "disabled": bool}}
-        self.pkgs = {n: dict(installed=True, disabled=False, **p) for n, p in packages.items()}
+        # system=False simule une application installée par l'utilisateur
+        self.pkgs = {n: {**dict(installed=True, disabled=False, system=True), **p}
+                     for n, p in packages.items()}
+        self.empty_list = False  # simule une réponse vide de « pm list packages »
         self.calls = []
         self.fail_disable = set()  # disable-user sans effet (échec de vérification)
 
@@ -20,9 +23,13 @@ class MultiFakeAdb:
         if args == ("pm", "help"):
             return "clear [--user USER_ID] PACKAGE"  # pas de --cache-only
         if args[:3] == ("pm", "list", "packages"):
+            if self.empty_list:
+                return ""
             names = [n for n, p in sorted(self.pkgs.items()) if p["installed"]]
             if "-d" in args:
                 names = [n for n in names if self.pkgs[n]["disabled"]]
+            if "-s" in args:
+                names = [n for n in names if self.pkgs[n]["system"]]
             return "\n".join(f"package:{n}" for n in names)
         if args[:2] == ("pm", "disable-user"):
             if args[-1] not in self.fail_disable:

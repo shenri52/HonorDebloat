@@ -33,18 +33,33 @@ def _authorize(package: str, action: str, allowlist=None) -> None:
 
 
 def _package_set(
-    adb: AdbClient, serial: str, user: str, *, disabled: bool = False
+    adb: AdbClient,
+    serial: str,
+    user: str,
+    *,
+    disabled: bool = False,
+    system: bool = False,
 ) -> set[str]:
     args = ["pm", "list", "packages"]
     if disabled:
         args.append("-d")
+    if system:
+        args.append("-s")
     args.extend(["--user", user])
     output = adb.shell(serial, *args)
-    return {
+    packages = {
         line.strip()[len("package:"):]
         for line in output.splitlines()
         if line.strip().startswith("package:")
     }
+    if not packages and not disabled:
+        # Un téléphone a toujours des packages : une liste vide est une réponse ADB
+        # invalide, pas la preuve qu'un package est absent. On refuse de conclure.
+        raise AdbError(
+            "Réponse vide ou invalide de « pm list packages » : "
+            "opération annulée par prudence, rien n'a été modifié."
+        )
+    return packages
 
 
 def _require_installed(adb: AdbClient, serial: str, user: str, package: str) -> None:
@@ -166,6 +181,14 @@ def uninstall_package(
     user = _validate_target(user_id, package)
     _authorize(package, "uninstall", allowlist)
     _require_installed(adb, serial, user, package)
+    # Règle centrale (et non seulement dans les menus) : seule une application
+    # préinstallée peut être désinstallée, car `install-existing` ne sait pas ramener
+    # une application installée par l'utilisateur, dont les données seraient perdues.
+    if package not in _package_set(adb, serial, user, system=True):
+        raise ValueError(
+            f"{package} n'est pas une application préinstallée : "
+            "désinstallation refusée (ses données seraient perdues sans retour possible)."
+        )
 
     output = adb.shell(serial, "pm", "uninstall", "--user", user, package)
     remaining = _package_set(adb, serial, user)

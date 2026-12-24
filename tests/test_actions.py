@@ -33,7 +33,9 @@ class FakeAdb:
         if args[:3] == ("pm", "list", "packages"):
             if "-d" in args:
                 return "package:com.example.app" if self.disabled else ""
-            return "package:com.example.app" if self.installed else ""
+            # Un vrai téléphone a toujours d'autres packages : une liste vide serait invalide.
+            others = "package:com.android.settings"
+            return others + ("\npackage:com.example.app" if self.installed else "")
 
         if args[:2] == ("pm", "disable-user"):
             if not self.fail_disable:
