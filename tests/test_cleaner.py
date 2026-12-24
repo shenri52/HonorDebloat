@@ -253,6 +253,14 @@ class PreviewWarningTests(FixedVerification, Base):
         self.assertEqual(self.run_clean(f"{index}d", "CONFIRMER 1 ACTION"), 0)
         self.assertTrue(self.adb.pkgs[GROUP[0]]["disabled"])
 
+    def test_uninstall_preview_always_warns_about_data_loss(self):
+        self.allow[GROUP[0]] = frozenset({"disable", "uninstall"})
+        index = self.rows().index(GROUP[0]) + 1
+        self.assertEqual(self.run_clean(f"{index}u", dry_run=True), 0)
+        text = "\n".join(self.out)
+        self.assertIn("jamais été validée sur un téléphone réel", text)
+        self.assertIn("données de l'application seront perdues", text)
+
     def test_validated_package_alone_shows_no_warning(self):
         index = self.rows().index("com.android.egg") + 1
         self.assertEqual(self.run_clean(f"{index}d", dry_run=True), 0)

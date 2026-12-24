@@ -13,15 +13,18 @@ from honor_debloat.allowlist import (
     load_notes,
 )
 from honor_debloat.cleaner import (
+    apply_logged,
     group_warnings,
     run_clean_mode,
     run_restore_mode,
     uninstall_allowed_for,
+    uninstall_warning,
     unverified_warning,
 )
 from honor_debloat.actions import (
     disable_package,
     enable_package,
+    package_state,
     uninstall_package,
     restore_package,
 )
@@ -29,6 +32,7 @@ from honor_debloat.device import inspect_device
 from honor_debloat.inventory import collect_inventory
 from honor_debloat.protection import get_protection, is_action_blocked
 from honor_debloat.report import write_reports
+from honor_debloat.session import Session
 from honor_debloat.review import (
     CatalogError,
     category_of,
@@ -176,7 +180,7 @@ def choose_action():
     }.get(answer)
 
 
-def run_action_mode(adb, serial, device, inventory, allowlist=None):
+def run_action_mode(adb, serial, device, inventory, allowlist=None, sessions_dir=Path("sessions")):
     compatibility = device["compatibility"]
 
     print("\n===== MODE ACTIONS =====")
@@ -241,7 +245,8 @@ def run_action_mode(adb, serial, device, inventory, allowlist=None):
         )
 
     if action in ("disable", "uninstall"):
-        warnings = [w for w in (unverified_warning(package),) if w]
+        first = uninstall_warning(package) if action == "uninstall" else unverified_warning(package)
+        warnings = [w for w in (first,) if w]
         warnings += group_warnings({package}, inventory)
         if warnings:
             print("\nAvertissements (rien n'est bloqué, mais lisez-les) :")
@@ -286,25 +291,41 @@ def run_action_mode(adb, serial, device, inventory, allowlist=None):
         "restore": restore_package,
     }
 
-    try:
-        kwargs = (
-            {"allowlist": allowlist}
-            if allowlist and action in ("disable", "uninstall")
-            else {}
+    if action in ("disable", "uninstall"):
+        # Même moteur et même journal que --clean : l'opération est enregistrée avant
+        # d'être exécutée, donc restaurable avec --restore-session.
+        session = Session.create(sessions_dir, device, inventory)
+        entry = apply_logged(
+            adb, serial, user_id, session, package, action,
+            allowlist=allowlist,
+            operations={"disable": disable_package, "uninstall": uninstall_package},
+            state_fn=package_state,
         )
-        result = operations[action](adb, serial, user_id, package, **kwargs)
-    except PermissionError as exc:
-        print(f"\nAction bloquée : {exc}")
-        return 2
-    except (AdbError, ValueError) as exc:
-        print(f"\nÉchec de l'action : {exc}")
-        return 1
+        if not entry["ok"]:
+            if entry["blocked"]:
+                print(f"\nAction bloquée : {entry['error']}")
+                return 2
+            print(f"\nÉchec de l'action : {entry['error']}")
+            print(f'Pour annuler : python main.py --restore-session "{session.path}"')
+            return 1
+        result = {"verified": True, "package": package, "cache_status": entry.get("cache_status")}
+        print(f"\nSession enregistrée : {session.path}")
+        print(f'Pour annuler : python main.py --restore-session "{session.path}"')
+    else:
+        try:
+            result = operations[action](adb, serial, user_id, package)
+        except PermissionError as exc:
+            print(f"\nAction bloquée : {exc}")
+            return 2
+        except (AdbError, ValueError) as exc:
+            print(f"\nÉchec de l'action : {exc}")
+            return 1
 
     print("\nRésultat :")
     print(f"  Action vérifiée : {result['verified']}")
     print(f"  Package : {result['package']}")
 
-    if "cache_status" in result:
+    if result.get("cache_status") is not None:
         print(f"  État du cache : {result['cache_status']}")
 
     print("Opération terminée.")
@@ -445,7 +466,7 @@ def main():
 
         if args.actions:
             allowlist = load_allowlist(args.allowlist)
-            return run_action_mode(adb, serial, device, inventory, allowlist)
+            return run_action_mode(adb, serial, device, inventory, allowlist, args.sessions_dir)
 
         print("\nInventaire terminé. Aucune modification du téléphone.")
         return 0

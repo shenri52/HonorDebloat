@@ -55,6 +55,15 @@ def offered_actions(entry: dict, allowlist) -> list[str]:
     return actions
 
 
+def uninstall_warning(package: str) -> str:
+    """Avertissement systématique avant toute désinstallation."""
+    return (
+        f"{package} : la désinstallation n'a jamais été validée sur un téléphone réel, et les "
+        "données de l'application seront perdues (la restauration réinstalle l'application, "
+        "pas ses données)."
+    )
+
+
 def unverified_warning(package: str) -> str | None:
     """Avertissement (jamais bloquant) si le package n'a pas été testé sur appareil réel."""
     if package in VERIFIED_ON_DEVICE:
@@ -92,7 +101,12 @@ def group_warnings(packages, inventory: dict) -> list[str]:
 
 def preview_warnings(plan: list[tuple[dict, str]], inventory: dict) -> list[str]:
     packages = [row["package"] for row, _ in plan]
-    lines = [w for w in (unverified_warning(p) for p in packages) if w]
+    lines = []
+    for row, action in plan:
+        if action == "uninstall":
+            lines.append(uninstall_warning(row["package"]))
+        elif (warning := unverified_warning(row["package"])):
+            lines.append(warning)
     return lines + group_warnings(packages, inventory)
 
 
