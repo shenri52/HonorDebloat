@@ -81,6 +81,9 @@ class ClassificationTests(unittest.TestCase):
             "com.google.android.feedback": "2026-12-23",
             "com.hihonor.linktowindowsservice": "2026-12-23",
             "com.microsoftsdk.crossdeviceservicebroker": "2026-12-23",
+            "com.hihonor.browserhomepage": "2026-12-25",
+            "com.hihonor.mediamaterial": "2026-12-25",
+            "com.hihonor.game.kitserver": "2026-12-25",
         })
         for package in VERIFIED_ON_DEVICE:
             with self.subTest(package=package):
@@ -110,6 +113,7 @@ class ClassificationTests(unittest.TestCase):
     def test_specific_checks_replace_the_default_where_known(self):
         self.assertIn("navigateur", check_for("com.hihonor.browserhomepage"))
         self.assertIn("jeu", check_for("com.hihonor.game.kitserver"))
+        self.assertIn("QR", check_for("com.hihonor.lens"))
         self.assertNotEqual(check_for("com.hihonor.mediamaterial"), DEFAULT_CHECK)
         self.assertEqual(check_for("com.exemple.inconnu"), DEFAULT_CHECK)
         self.assertTrue(set(VERIFICATIONS) <= set(CLASSIFICATION))

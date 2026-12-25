@@ -212,6 +212,9 @@ VERIFIED_ON_DEVICE = {
     "com.google.android.feedback": "2026-12-23",
     "com.hihonor.linktowindowsservice": "2026-12-23",
     "com.microsoftsdk.crossdeviceservicebroker": "2026-12-23",
+    "com.hihonor.browserhomepage": "2026-12-25",
+    "com.hihonor.mediamaterial": "2026-12-25",
+    "com.hihonor.game.kitserver": "2026-12-25",
 }
 
 # Paquets qui travaillent ensemble : à désactiver (et à restaurer) en bloc.
@@ -248,7 +251,7 @@ VERIFICATIONS = {
     "com.hihonor.android.instantshare": "Partagez une photo avec le menu Partager : Bluetooth et vos applications de messagerie sont proposés.",
     "com.hihonor.nearby": "Partagez une photo avec le menu Partager : Bluetooth et vos applications de messagerie sont proposés.",
     "com.android.apps.tag": "Si vous utilisez le NFC : approchez une étiquette, et testez un paiement sans contact.",
-    "com.hihonor.lens": "Appareil photo et galerie : ils s'ouvrent sans erreur ; testez Google Lens si vous l'utilisez.",
+    "com.hihonor.lens": "Scannez un QR code avec l'appareil photo (HONOR Lens peut s'en charger) ; appareil photo et galerie sans erreur ; testez Google Lens si vous l'utilisez.",
     "com.hihonor.HnMultiScreenShot": "Faites une capture d'écran normale, puis une capture défilante.",
     "com.hihonor.audioaccessorymanager": "Connectez des écouteurs Bluetooth : musique, volume et appels doivent fonctionner.",
     "com.google.android.gms.location.history": "Ouvrez Google Maps : la position actuelle s'affiche correctement.",
