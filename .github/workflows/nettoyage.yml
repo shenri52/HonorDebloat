@@ -14,7 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Supprimer les anciens runs
-        uses: Mattraks/delete-workflow-runs@v2
+        # Action fixée sur le SHA exact du commit (le tag v2 est mobile) : v2.1.0, publiée en mars 2026.
+        uses: Mattraks/delete-workflow-runs@b3018382ca039b53d238908238bd35d1fb14f8ee # v2.1.0
         with:
           token: ${{ github.token }}
           repository: ${{ github.repository }}
