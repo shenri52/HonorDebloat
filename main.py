@@ -12,6 +12,7 @@ from honor_debloat.allowlist import (
     load_allowlist,
     load_notes,
 )
+from honor_debloat.classification import check_for
 from honor_debloat.cleaner import (
     apply_logged,
     group_warnings,
@@ -311,6 +312,7 @@ def run_action_mode(adb, serial, device, inventory, allowlist=None, sessions_dir
         result = {"verified": True, "package": package, "cache_status": entry.get("cache_status")}
         print(f"\nSession enregistrée : {session.path}")
         print(f'Pour annuler : python main.py --restore-session "{session.path}"')
+        print(f"\nÀ vérifier après redémarrage : {check_for(package)}")
     else:
         try:
             result = operations[action](adb, serial, user_id, package)

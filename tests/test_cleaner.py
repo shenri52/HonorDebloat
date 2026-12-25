@@ -165,6 +165,17 @@ class CleanModeTests(Base):
         self.assertIn(
             f'--restore-session "{session_dir}" --package com.example.b', text)
 
+    def test_successful_run_prints_the_after_disable_checklist(self):
+        self.assertEqual(self.clean("1d", "CONFIRMER 1 ACTION"), 0)
+        text = "\n".join(self.out)
+        self.assertIn("À vérifier après redémarrage", text)
+        self.assertIn("com.example.a : Redémarrez, puis vérifiez les appels", text)
+
+    def test_no_checklist_when_nothing_was_applied(self):
+        self.adb.fail_disable.add("com.example.a")
+        self.assertEqual(self.clean("1d", "CONFIRMER 1 ACTION"), 1)
+        self.assertNotIn("À vérifier après redémarrage", "\n".join(self.out))
+
     def test_success_prints_no_stop_summary(self):
         self.assertEqual(self.clean("1d", "CONFIRMER 1 ACTION"), 0)
         self.assertNotIn("ARRÊT", "\n".join(self.out))

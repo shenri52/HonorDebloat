@@ -29,7 +29,8 @@ Aucun téléphone, aucun ADB ni aucune bibliothèque tierce n'est nécessaire : 
 
 5. **Un package n'est « validé sur appareil » qu'après un vrai essai** (désactivation, redémarrage, vérification de la fonction concernée). Ajoutez-le dans `VERIFIED_ON_DEVICE` avec la date de l'essai. Pour proposer une validation, utilisez le formulaire « Valider un package sur mon appareil » plutôt qu'une modification directe.
 6. **Le rôle d'un package déduit de son nom n'est pas une preuve.** Indiquez la source ou l'essai qui justifie un changement de niveau de risque.
-7. Les actions GitHub des workflows sont **fixées par SHA de commit** (Dependabot propose les mises à jour).
+7. Pour un package non protégé, ajoutez sa consigne dans `VERIFICATIONS` (que vérifier après la désactivation) ; à défaut, la consigne générale s'applique.
+8. Les actions GitHub des workflows sont **fixées par SHA de commit** (Dependabot propose les mises à jour).
 
 ## Proposer une modification
 

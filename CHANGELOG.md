@@ -14,6 +14,7 @@ Le projet n'a pas encore de version publiée. Ce journal regroupe les évolution
 
 ### Utilisation
 - Résumé d'arrêt détaillé quand une action échoue en `--clean`, avec la commande exacte de reprise.
+- Liste de vérifications après désactivation : colonne `verification` du classement, affichée à la fin de `--clean` et `--actions` pour chaque package désactivé.
 - Avertissements non bloquants : package non validé sur appareil, groupe de packages liés traité en partie, désinstallation (perte de données, jamais validée sur appareil réel).
 - Le classement expose la confiance, le statut « validé sur appareil » (désactivation) avec sa date, et les groupes de packages liés. Neuf packages sont validés à ce jour sur un HONOR Magic4 Lite.
 - Les inventaires affichent le risque issu du classement ; deux exports dans la même seconde ne s'écrasent plus.

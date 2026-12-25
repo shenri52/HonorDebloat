@@ -8,6 +8,7 @@
       "note": "Easter egg Android.",
       "confidence": "haute",
       "verified_on_device": true,
+      "check": "Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.",
       "verified_date": "2026-12-19"
     },
     "com.android.htmlviewer": {
@@ -17,6 +18,7 @@
       "note": "Visionneuse de fichiers HTML locaux.",
       "confidence": "haute",
       "verified_on_device": true,
+      "check": "Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.",
       "verified_date": "2026-12-20"
     },
     "com.google.android.feedback": {
@@ -26,6 +28,7 @@
       "note": "Envoi de retours à Google.",
       "confidence": "moyenne",
       "verified_on_device": true,
+      "check": "Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.",
       "verified_date": "2026-12-23"
     },
     "com.google.android.printservice.recommendation": {
@@ -35,6 +38,7 @@
       "note": "Recommandations de services d'impression.",
       "confidence": "haute",
       "verified_on_device": true,
+      "check": "Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.",
       "verified_date": "2026-12-21"
     },
     "com.hihonor.linktowindowsservice": {
@@ -44,6 +48,7 @@
       "note": "Liaison avec Windows.",
       "confidence": "moyenne",
       "verified_on_device": true,
+      "check": "Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.",
       "verified_date": "2026-12-23",
       "group": "link_to_windows"
     },
@@ -54,6 +59,7 @@
       "note": "Outil de test en usine.",
       "confidence": "haute",
       "verified_on_device": true,
+      "check": "Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.",
       "verified_date": "2026-12-21"
     },
     "com.hihonor.pcassistant": {
@@ -63,6 +69,7 @@
       "note": "Assistant PC.",
       "confidence": "moyenne",
       "verified_on_device": true,
+      "check": "Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.",
       "verified_date": "2026-12-23",
       "group": "link_to_windows"
     },
@@ -73,6 +80,7 @@
       "note": "Service d'impression HONOR.",
       "confidence": "moyenne",
       "verified_on_device": true,
+      "check": "Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.",
       "verified_date": "2026-12-23"
     },
     "com.microsoftsdk.crossdeviceservicebroker": {
@@ -82,6 +90,7 @@
       "note": "Liaison Microsoft « Link to Windows ».",
       "confidence": "moyenne",
       "verified_on_device": true,
+      "check": "Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.",
       "verified_date": "2026-12-23",
       "group": "link_to_windows"
     }

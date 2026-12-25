@@ -201,6 +201,7 @@ class ActionModeSecurityTests(unittest.TestCase):
         self.assertEqual(code, 0)
         session_dir, entries = self._journal()
         self.assertEqual([e["status"] for e in entries], ["pending", "done"])
+        self.assertIn("À vérifier après redémarrage", text)
         self.assertEqual(entries[0]["before"], {"installed": True, "enabled": True})
         self.assertIn(f'--restore-session "{session_dir}"', text)
 

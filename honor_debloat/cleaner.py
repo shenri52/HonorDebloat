@@ -14,7 +14,7 @@ from .actions import (
     uninstall_package,
 )
 from .adb import AdbError
-from .classification import CLASSIFICATION, GROUPS, VERIFIED_ON_DEVICE
+from .classification import CLASSIFICATION, GROUPS, VERIFIED_ON_DEVICE, check_for
 from .protection import is_action_blocked, is_protected
 from .session import Session, SessionError, redact
 
@@ -327,6 +327,11 @@ def run_clean_mode(
             f'  Pour annuler seulement celui-ci : python main.py '
             f'--restore-session "{session.path}" --package {failed}'
         )
+
+    if applied:
+        print_fn("\nÀ vérifier après redémarrage (en cas de souci, restaurez ce package) :")
+        for package in applied:
+            print_fn(f"  - {package} : {check_for(package)}")
 
     print_fn(f"\nSession enregistrée : {session.path}")
     print_fn(

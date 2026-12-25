@@ -6,8 +6,8 @@ from pathlib import Path
 
 from honor_debloat.allowlist import AllowlistError, load_allowlist
 from honor_debloat.classification import (
-    CLASSIFICATION, GROUPS, GROUP_OF, KEEP, LOW, KEEP_REASONS, VERIFIED_ON_DEVICE,
-    export, proposed_allowlist,
+    CLASSIFICATION, DEFAULT_CHECK, GROUPS, GROUP_OF, KEEP, LOW, KEEP_REASONS, VERIFICATIONS,
+    VERIFIED_ON_DEVICE, check_for, export, proposed_allowlist,
 )
 from honor_debloat.protection import ProtectionLevel, get_protection, is_action_blocked
 
@@ -98,6 +98,26 @@ class ClassificationTests(unittest.TestCase):
                 self.assertGreaterEqual(len(members), 2)
                 self.assertEqual({CLASSIFICATION[p]["tier"] for p in members} - {KEEP}, {
                     CLASSIFICATION[members[0]]["tier"]})
+
+    def test_every_actionable_package_has_a_check_and_protected_ones_have_none(self):
+        for package, info in CLASSIFICATION.items():
+            with self.subTest(package=package):
+                if info["tier"] == KEEP:
+                    self.assertEqual(check_for(package), "")
+                else:
+                    self.assertTrue(check_for(package).strip())
+
+    def test_specific_checks_replace_the_default_where_known(self):
+        self.assertIn("navigateur", check_for("com.hihonor.browserhomepage"))
+        self.assertIn("jeu", check_for("com.hihonor.game.kitserver"))
+        self.assertNotEqual(check_for("com.hihonor.mediamaterial"), DEFAULT_CHECK)
+        self.assertEqual(check_for("com.exemple.inconnu"), DEFAULT_CHECK)
+        self.assertTrue(set(VERIFICATIONS) <= set(CLASSIFICATION))
+
+    def test_proposal_entries_carry_the_check(self):
+        for package, entry in proposed_allowlist()["packages"].items():
+            with self.subTest(package=package):
+                self.assertEqual(entry["check"], check_for(package))
 
     def test_shipped_csv_is_in_sync(self):
         def rows(path):

@@ -224,7 +224,65 @@ GROUPS = {
 }
 GROUP_OF = {package: name for name, members in GROUPS.items() for package in members}
 
-for _package in set(VERIFIED_ON_DEVICE) | set(GROUP_OF):
+# Que vérifier APRÈS avoir désactivé un package (après un redémarrage). Ces consignes
+# viennent du rôle déduit du nom, pas d'un essai : un résultat inattendu justifie de
+# restaurer le package, puis de le signaler (formulaire « Valider un package »).
+DEFAULT_CHECK = (
+    "Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, "
+    "les notifications et l'appareil photo."
+)
+VERIFICATIONS = {
+    "com.hihonor.autoinstallapkfrommcc": "Après redémarrage, aucune application d'opérateur ne doit s'installer toute seule.",
+    "com.android.dynsystem": "Ouvrez l'écran de mise à jour du système : il doit s'afficher normalement.",
+    "com.hihonor.browserhomepage": "Ouvrez le navigateur HONOR puis un autre navigateur : les pages web s'ouvrent ; un lien touché dans une application s'ouvre encore.",
+    "com.hihonor.mediamaterial": "Galerie : ouvrez l'éditeur vidéo (moins de modèles possible, mais sans plantage) ; lisez une vidéo et prenez une photo.",
+    "com.swiftkey.swiftkeyconfigurator": "Écrivez un message dans une application : le clavier s'affiche et fonctionne.",
+    "com.hihonor.magazine": "Allumez l'écran puis déverrouillez-le (code ou empreinte) : l'écran de verrouillage affiche l'heure et les notifications.",
+    "com.hihonor.hndockbar": "Faites glisser depuis le bord de l'écran : la barre latérale ne s'ouvre plus ; la navigation du téléphone reste normale.",
+    "com.hihonor.android.FloatTasks": "Ouvrez une application en fenêtre flottante, puis l'aperçu des applications récentes : le multitâche normal fonctionne.",
+    "com.hihonor.game.kitserver": "Lancez un jeu installé (ou, sans jeu, le Play Store) : démarrage normal, sans message d'erreur.",
+    "com.hihonor.android.mirrorshare": "Ouvrez les réglages d'affichage : la duplication d'écran peut disparaître ; l'écran, le Wi-Fi et le Bluetooth fonctionnent.",
+    "com.hihonor.android.projectmenu": "Ouvrez les réglages d'affichage : la projection d'écran peut disparaître ; l'écran, le Wi-Fi et le Bluetooth fonctionnent.",
+    "com.hihonor.airlink": "Rien de visible attendu : vérifiez le partage Bluetooth et le Wi-Fi.",
+    "com.hihonor.iconnect": "Rien de visible attendu : branchez le téléphone à un PC en USB, le transfert de fichiers doit fonctionner.",
+    "com.hihonor.android.instantshare": "Partagez une photo avec le menu Partager : Bluetooth et vos applications de messagerie sont proposés.",
+    "com.hihonor.nearby": "Partagez une photo avec le menu Partager : Bluetooth et vos applications de messagerie sont proposés.",
+    "com.android.apps.tag": "Si vous utilisez le NFC : approchez une étiquette, et testez un paiement sans contact.",
+    "com.hihonor.lens": "Appareil photo et galerie : ils s'ouvrent sans erreur ; testez Google Lens si vous l'utilisez.",
+    "com.hihonor.HnMultiScreenShot": "Faites une capture d'écran normale, puis une capture défilante.",
+    "com.hihonor.audioaccessorymanager": "Connectez des écouteurs Bluetooth : musique, volume et appels doivent fonctionner.",
+    "com.google.android.gms.location.history": "Ouvrez Google Maps : la position actuelle s'affiche correctement.",
+    "com.hihonor.koBackup": "Ouvrez les réglages de sauvegarde : l'écran s'affiche. À éviter si vous comptez restaurer une sauvegarde HONOR.",
+    "com.hihonor.hnpanpayservice": "Ouvrez l'application de portefeuille ou de paiement si vous en avez une.",
+    "com.hihonor.hnstartupguide": "Ouvrez l'écran de mise à jour du système : il s'affiche. Même famille que upgradeguide, dont la désactivation a coupé les mises à jour Wi-Fi.",
+    "com.hihonor.brain": "Testez la recherche du téléphone et les suggestions d'applications.",
+    "com.hihonor.aipluginengine": "Testez les fonctions d'intelligence artificielle de la galerie et de l'appareil photo.",
+    "com.google.android.adservices.api": "Rien de visible attendu : vérifiez que le Play Store et Chrome fonctionnent.",
+    "com.google.mainline.adservices": "Rien de visible attendu : vérifiez que le Play Store et Chrome fonctionnent.",
+    "com.google.android.sdksandbox": "Rien de visible attendu : vérifiez que le Play Store et Chrome fonctionnent.",
+    "com.google.android.ondevicepersonalization.services": "Rien de visible attendu : vérifiez le Play Store.",
+    "com.google.android.federatedcompute": "Rien de visible attendu : vérifiez le Play Store.",
+    "com.google.android.as.oss": "Testez les réponses suggérées dans les notifications.",
+    "com.google.android.as": "Copiez un texte et vérifiez les suggestions ; testez les réponses suggérées dans les notifications.",
+    "com.google.mainline.telemetry": "Déconseillé pour l'instant : aucun essai prévu.",
+    "com.hihonor.android.chr": "Déconseillé pour l'instant. Si testé : appels entrants et sortants, SMS, historique des appels.",
+    "com.hihonor.numberidentity": "Appelez-vous depuis un autre téléphone : l'écran d'appel entrant s'affiche ; testez aussi un appel sortant.",
+    "com.android.printspooler": "À ne pas désactiver : il sert à « Enregistrer au format PDF ».",
+    "com.google.android.tts": "À ne pas désactiver si vous utilisez la navigation vocale de Maps ou TalkBack.",
+    "com.touchtype.swiftkey": "Vérifiez d'abord que ce n'est pas votre clavier par défaut ; écrivez ensuite un message.",
+    "com.google.android.googlequicksearchbox": "Testez le widget de recherche Google, « OK Google » et la dictée vocale du clavier.",
+    "com.hihonor.deskclock": "À ne pas désactiver : il sert aux alarmes (risque de réveil manqué).",
+}
+
+
+def check_for(package: str) -> str:
+    """Consigne de vérification après désactivation ; vide pour un package protégé."""
+    info = CLASSIFICATION.get(package)
+    if info is not None and info["tier"] == KEEP:
+        return ""
+    return VERIFICATIONS.get(package, DEFAULT_CHECK)
+
+for _package in set(VERIFIED_ON_DEVICE) | set(GROUP_OF) | set(VERIFICATIONS):
     if _package not in CLASSIFICATION:
         raise RuntimeError(f"{_package} : absent du classement.")
 if any(CLASSIFICATION[p]["tier"] == KEEP for p in VERIFIED_ON_DEVICE):
@@ -252,6 +310,7 @@ def proposed_allowlist(already_disabled: set[str] | None = None) -> dict:
             "note": info["role"],
             "confidence": info["confidence"],
             "verified_on_device": package in VERIFIED_ON_DEVICE,
+            "check": check_for(package),
         }
         if package in VERIFIED_ON_DEVICE:
             entry["verified_date"] = VERIFIED_ON_DEVICE[package]
@@ -266,7 +325,7 @@ def export(csv_path: Path | str, allowlist_path: Path | str) -> None:
     with open(csv_path, "w", newline="", encoding="utf-8-sig") as handle:
         writer = csv.writer(handle, delimiter=";")
         writer.writerow(["niveau", "libelle_niveau", "confiance", "package", "role",
-                         "groupe", "valide_appareil", "date_validation"])
+                         "groupe", "valide_appareil", "date_validation", "verification"])
         for package, info in sorted(
             CLASSIFICATION.items(), key=lambda kv: (order[kv[1]["tier"]], kv[0])
         ):
@@ -274,7 +333,7 @@ def export(csv_path: Path | str, allowlist_path: Path | str) -> None:
                              info["confidence"], package, info["role"],
                              GROUP_OF.get(package, ""),
                              "oui" if package in VERIFIED_ON_DEVICE else "non",
-                             VERIFIED_ON_DEVICE.get(package, "")])
+                             VERIFIED_ON_DEVICE.get(package, ""), check_for(package)])
     Path(allowlist_path).write_text(
         json.dumps(proposed_allowlist(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
