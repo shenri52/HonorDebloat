@@ -23,7 +23,7 @@ class FrozenClock(datetime):
 class ReportNamesTests(unittest.TestCase):
     def test_two_exports_in_the_same_second_do_not_overwrite_each_other(self):
         inventory = {"device": {}, "packages": []}
-        with tempfile.TemporaryDirectory() as tmp, \\
+        with tempfile.TemporaryDirectory() as tmp, \
                 patch("honor_debloat.report.datetime", FrozenClock):
             first = write_reports(inventory, Path(tmp))
             second = write_reports(inventory, Path(tmp))
@@ -44,8 +44,8 @@ class ConsoleTests(unittest.TestCase):
         stream.flush()
         # Windows writes CRLF; Unix writes LF. The assertion checks the text,
         # not the platform-specific newline convention.
-        output = stream.buffer.getvalue().replace(b"\\r\\n", b"\\n")
-        self.assertEqual(output, b"? d?sactiv?\\n")
+        output = stream.buffer.getvalue().replace(b"\r\n", b"\n")
+        self.assertEqual(output, b"? d?sactiv?\n")
 
 
 class RiskTests(unittest.TestCase):
@@ -61,7 +61,7 @@ class AndroidCompanionTests(unittest.TestCase):
         gradle = (ROOT / "android-label-bridge/app/build.gradle.kts").read_text(encoding="utf-8")
         java = (ROOT / "android-label-bridge/app/src/main/java/fr/honordebloat/labelbridge"
                 / "MainActivity.java").read_text(encoding="utf-8")
-        min_sdk = int(re.search(r"minSdk\\s*=\\s*(\\d+)", gradle).group(1))
+        min_sdk = int(re.search(r"minSdk\s*=\s*(\d+)", gradle).group(1))
         if "Comparator.comparing(" in java:  # API 24 minimum
             self.assertGreaterEqual(min_sdk, 24)
 
