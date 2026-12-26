@@ -29,6 +29,9 @@ if args == ["devices"]:
     for serial in state["devices"]:
         print(serial + "\tdevice")
     sys.exit(0)
+if args == ["shell", "pm", "list", "packages", "-d", "--user", "0"] and "list_disabled" in state.get("fail", []):
+    print("simulated ADB failure", file=sys.stderr)
+    sys.exit(7)
 if args[:3] == ["shell", "pm", "list"]:
     only_disabled = "-d" in args
     for name, p in sorted(state["packages"].items()):
@@ -65,8 +68,8 @@ class RecoveryScriptRunsUnderPowerShell(unittest.TestCase):
                                                   print_fn=lambda *_: None), 0)
         (self.script,) = (root / "reports").glob("*.ps1")
 
-    def state(self, devices=("SER1",), stuck=()):
-        data = {"devices": list(devices), "stuck": list(stuck), "packages": {
+    def state(self, devices=("SER1",), stuck=(), fail=()):
+        data = {"devices": list(devices), "stuck": list(stuck), "fail": list(fail), "packages": {
             "com.example.a": {"installed": True, "disabled": True},
             "com.example.b": {"installed": False, "disabled": False}}}
         (self.adb.parent / "state.json").write_text(json.dumps(data), encoding="utf-8")
@@ -97,6 +100,13 @@ class RecoveryScriptRunsUnderPowerShell(unittest.TestCase):
     def test_a_package_that_cannot_be_enabled_gives_exit_code_1(self):
         self.state(stuck=["com.example.a"])
         self.assertEqual(self.run_script().returncode, 1)
+
+    def test_adb_failure_during_verification_is_not_reported_as_success(self):
+        self.state(fail=["list_disabled"])
+        result = self.run_script()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("ECHEC", result.stdout)
+        self.assertNotIn("OK", result.stdout)
 
     def test_no_phone_or_two_phones_gives_exit_code_2(self):
         self.state(devices=())
