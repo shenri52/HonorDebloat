@@ -36,6 +36,8 @@ Périmètre : `honor_debloat/actions.py`, `adb.py`, `protection.py`, `main.py` (
 | Faible | La simulation de restauration (`--dry-run`) écrivait un refus dans le journal. | Plus aucune écriture en simulation. |
 | Faible | Deux exports d'inventaire dans la même seconde s'écrasaient ; un caractère Unicode pouvait faire planter une console Windows ancienne ; le risque affiché restait « unassessed ». | Nom d'export unique, affichage tolérant, risque issu du classement fourni. |
 | Faible | Le workflow Android utilisait des actions par tag, ne ciblait que l'ancienne branche, et le compagnon déclarait `minSdk 23` alors que son code exige l'API 24. | Actions fixées par SHA, déclenchement sur `main`, `minSdk 24` (un test garde la cohérence). |
+| Moyenne | Le script d'urgence lisait toutes les sessions du dossier, même celles d'un autre téléphone. | Seules les sessions du modèle le plus récent sont utilisées ; les autres sont signalées et ignorées (un dépôt par téléphone, voir le README). |
+| Faible | Un test de la CI supposait des fins de ligne Unix et échouait sous Windows (CRLF). | Test rendu indépendant de la plateforme ; la CI tourne sous Windows et Ubuntu. |
 | Faible | L'ADB utilisé n'était pas affiché : un `adb` trouvé dans le PATH ou près du projet est exécuté avec vos droits Windows. | `main.py` affiche le chemin exact de l'ADB utilisé. N'utilisez que les Platform-Tools officiels de Google. |
 
 ## Risques restants (à traiter après test sur appareil)
