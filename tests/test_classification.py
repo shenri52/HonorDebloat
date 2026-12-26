@@ -116,7 +116,6 @@ class ClassificationTests(unittest.TestCase):
     def test_specific_checks_replace_the_default_where_known(self):
         self.assertIn("navigateur", check_for("com.hihonor.browserhomepage"))
         self.assertIn("jeu", check_for("com.hihonor.game.kitserver"))
-        self.assertIn("QR", check_for("com.hihonor.lens"))
         self.assertIn("Projection sans fil", check_for("com.hihonor.android.projectmenu"))
         self.assertNotEqual(check_for("com.hihonor.mediamaterial"), DEFAULT_CHECK)
         self.assertEqual(check_for("com.exemple.inconnu"), DEFAULT_CHECK)

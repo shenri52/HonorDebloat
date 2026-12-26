@@ -67,10 +67,8 @@ M;Risque modéré;haute;com.hihonor.deskclock;Horloge et alarmes : essentielle s
 M;Risque modéré;moyenne;com.hihonor.game.kitserver;Services de jeu.;;oui;2026-12-25;Lancez un jeu installé (ou, sans jeu, le Play Store) : démarrage normal, sans message d'erreur.
 M;Risque modéré;moyenne;com.hihonor.hndockbar;Barre latérale.;;non;;"Faites glisser depuis le bord de l'écran : la barre latérale ne s'ouvre plus ; la navigation du téléphone reste normale."
 M;Risque modéré;moyenne;com.hihonor.hnpanpayservice;Service de paiement HONOR.;;non;;Ouvrez l'application de portefeuille ou de paiement si vous en avez une.
-M;Risque modéré;moyenne;com.hihonor.hnstartupguide;Guide de démarrage.;;non;;Ouvrez l'écran de mise à jour du système : il s'affiche. Même famille que upgradeguide, dont la désactivation a coupé les mises à jour Wi-Fi.
 M;Risque modéré;moyenne;com.hihonor.iconnect;Connexion entre appareils.;;non;;Rien de visible attendu : branchez le téléphone à un PC en USB, le transfert de fichiers doit fonctionner.
 M;Risque modéré;moyenne;com.hihonor.koBackup;Sauvegarde HONOR.;;non;;Ouvrez les réglages de sauvegarde : l'écran s'affiche. À éviter si vous comptez restaurer une sauvegarde HONOR.
-M;Risque modéré;moyenne;com.hihonor.lens;HONOR Lens.;;non;;"Scannez un QR code avec l'appareil photo (HONOR Lens peut s'en charger) ; appareil photo et galerie sans erreur ; testez Google Lens si vous l'utilisez."
 M;Risque modéré;moyenne;com.hihonor.magazine;Magazine de l'écran de verrouillage.;;oui;2026-12-26;Allumez l'écran puis déverrouillez-le (code ou empreinte) : l'écran de verrouillage affiche l'heure et les notifications.
 M;Risque modéré;moyenne;com.hihonor.mediamaterial;Ressources de montage vidéo.;;oui;2026-12-26;"Galerie : ouvrez l'éditeur vidéo (moins de modèles possible, mais sans plantage) ; lisez une vidéo et prenez une photo."
 M;Risque modéré;moyenne;com.hihonor.nearby;Appareils à proximité.;;non;;Partagez une photo avec le menu Partager : Bluetooth et vos applications de messagerie sont proposés.
@@ -142,9 +140,11 @@ K;À conserver;moyenne;com.hihonor.contacts.sync;Synchronisation des contacts.;;
 K;À conserver;moyenne;com.hihonor.cooperatedconfig;Configuration coopérative système.;;non;;
 K;À conserver;moyenne;com.hihonor.detectrepair;Détection et réparation système.;;non;;
 K;À conserver;moyenne;com.hihonor.hnmediagraph;Pipeline multimédia.;;non;;
+K;À conserver;moyenne;com.hihonor.hnstartupguide;"Guide de démarrage (assistant de configuration) : exécuté au premier démarrage, après une réinitialisation d'usine et après une mise à jour ; le désactiver risque de bloquer la configuration, sans aucun gain.";;non;;
 K;À conserver;moyenne;com.hihonor.id;Compte HONOR ID.;;non;;
 K;À conserver;moyenne;com.hihonor.imedia.sws;Effets sonores.;;non;;
 K;À conserver;moyenne;com.hihonor.lbs;Services de localisation HONOR.;;non;;
+K;À conserver;haute;com.hihonor.lens;HONOR Lens : sert à lire les QR codes (confirmé par l'utilisateur).;;non;;
 K;À conserver;moyenne;com.hihonor.medialibrary;Bibliothèque multimédia HONOR.;;non;;
 K;À conserver;moyenne;com.hihonor.motionservice;Gestes et mouvements.;;non;;
 K;À conserver;moyenne;com.hihonor.msdp;Plateforme de détection de contexte.;;non;;
