@@ -42,7 +42,10 @@ class ConsoleTests(unittest.TestCase):
         main.make_console_safe([stream])
         print("✔ désactivé", file=stream)
         stream.flush()
-        self.assertEqual(stream.buffer.getvalue(), b"? d?sactiv?\n")
+        # Windows writes CRLF; Unix writes LF. The assertion checks the text,
+        # not the platform-specific newline convention.
+        output = stream.buffer.getvalue().replace(b"\r\n", b"\n")
+        self.assertEqual(output, b"? d?sactiv?\n")
 
 
 class RiskTests(unittest.TestCase):
