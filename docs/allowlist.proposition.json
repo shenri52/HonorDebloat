@@ -77,7 +77,7 @@
       "actions": [
         "disable"
       ],
-      "note": "Service d'impression HONOR.",
+      "note": "Service d'impression HONOR. Constaté sur l'appareil (2026-12-23) : dans le menu Impression, l'état « activé » disparaît et la page est vide, sans plantage ; l'enregistrement en PDF fonctionne.",
       "confidence": "moyenne",
       "verified_on_device": true,
       "check": "Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.",

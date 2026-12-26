@@ -131,7 +131,9 @@ _ROWS = [
     ("com.hihonor.android.instantshare", MODERATE, MID, "Partage rapide entre appareils."),
     ("com.hihonor.android.magicx.media.audioengine", KEEP, MID, "Moteur audio."),
     ("com.hihonor.android.mirrorshare", MODERATE, MID, "Duplication d'écran."),
-    ("com.hihonor.android.projectmenu", MODERATE, MID, "Projection d'écran."),
+    ("com.hihonor.android.projectmenu", MODERATE, MID,
+     "Projection d'écran. Constaté sur l'appareil (2026-12-26) : le bouton « Projection sans fil » "
+     "de « Plus de paramètres » ne répond plus, sans plantage."),
     ("com.hihonor.android.thememanager", MODERATE, MID, "Thèmes (déjà désactivé)."),
     ("com.hihonor.android.upgradeguide", MODERATE, MID,
      "Guide affiché après une mise à jour. Constaté sur l'appareil (2026-12-23) : "
@@ -178,7 +180,10 @@ _ROWS = [
     ("com.hihonor.ouc", KEEP, H, "Mises à jour système (OTA)."),
     ("com.hihonor.pcassistant", LOW, MID, "Assistant PC."),
     ("com.hihonor.photos", KEEP, MID, "Galerie HONOR, liée à l'appareil photo."),
-    ("com.hihonor.printservice", LOW, MID, "Service d'impression HONOR."),
+    ("com.hihonor.printservice", LOW, MID,
+     "Service d'impression HONOR. Constaté sur l'appareil (2026-12-23) : dans le menu Impression, "
+     "l'état « activé » disparaît et la page est vide, sans plantage ; l'enregistrement en PDF "
+     "fonctionne."),
     ("com.hihonor.remotepassword", KEEP, MID, "Mot de passe à distance."),
     ("com.hihonor.screenrecorder", OPTIONAL, H, "Enregistreur d'écran."),
     ("com.hihonor.search", KEEP, MID, "Recherche système HONOR."),
@@ -213,8 +218,11 @@ VERIFIED_ON_DEVICE = {
     "com.hihonor.linktowindowsservice": "2026-12-23",
     "com.microsoftsdk.crossdeviceservicebroker": "2026-12-23",
     "com.hihonor.browserhomepage": "2026-12-25",
-    "com.hihonor.mediamaterial": "2026-12-25",
+    "com.hihonor.mediamaterial": "2026-12-26",
     "com.hihonor.game.kitserver": "2026-12-25",
+    "com.hihonor.android.projectmenu": "2026-12-26",
+    "com.hihonor.magazine": "2026-12-26",
+    "com.hihonor.android.mirrorshare": "2026-12-26",
 }
 
 # Paquets qui travaillent ensemble : à désactiver (et à restaurer) en bloc.
@@ -245,7 +253,7 @@ VERIFICATIONS = {
     "com.hihonor.android.FloatTasks": "Ouvrez une application en fenêtre flottante, puis l'aperçu des applications récentes : le multitâche normal fonctionne.",
     "com.hihonor.game.kitserver": "Lancez un jeu installé (ou, sans jeu, le Play Store) : démarrage normal, sans message d'erreur.",
     "com.hihonor.android.mirrorshare": "Ouvrez les réglages d'affichage : la duplication d'écran peut disparaître ; l'écran, le Wi-Fi et le Bluetooth fonctionnent.",
-    "com.hihonor.android.projectmenu": "Ouvrez les réglages d'affichage : la projection d'écran peut disparaître ; l'écran, le Wi-Fi et le Bluetooth fonctionnent.",
+    "com.hihonor.android.projectmenu": "Ouvrez « Plus de paramètres » : le bouton « Projection sans fil » ne répond plus (effet constaté, sans plantage) ; l'écran, le Wi-Fi et le Bluetooth fonctionnent.",
     "com.hihonor.airlink": "Rien de visible attendu : vérifiez le partage Bluetooth et le Wi-Fi.",
     "com.hihonor.iconnect": "Rien de visible attendu : branchez le téléphone à un PC en USB, le transfert de fichiers doit fonctionner.",
     "com.hihonor.android.instantshare": "Partagez une photo avec le menu Partager : Bluetooth et vos applications de messagerie sont proposés.",

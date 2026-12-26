@@ -82,8 +82,11 @@ class ClassificationTests(unittest.TestCase):
             "com.hihonor.linktowindowsservice": "2026-12-23",
             "com.microsoftsdk.crossdeviceservicebroker": "2026-12-23",
             "com.hihonor.browserhomepage": "2026-12-25",
-            "com.hihonor.mediamaterial": "2026-12-25",
+            "com.hihonor.mediamaterial": "2026-12-26",
             "com.hihonor.game.kitserver": "2026-12-25",
+            "com.hihonor.android.projectmenu": "2026-12-26",
+            "com.hihonor.magazine": "2026-12-26",
+            "com.hihonor.android.mirrorshare": "2026-12-26",
         })
         for package in VERIFIED_ON_DEVICE:
             with self.subTest(package=package):
@@ -114,6 +117,7 @@ class ClassificationTests(unittest.TestCase):
         self.assertIn("navigateur", check_for("com.hihonor.browserhomepage"))
         self.assertIn("jeu", check_for("com.hihonor.game.kitserver"))
         self.assertIn("QR", check_for("com.hihonor.lens"))
+        self.assertIn("Projection sans fil", check_for("com.hihonor.android.projectmenu"))
         self.assertNotEqual(check_for("com.hihonor.mediamaterial"), DEFAULT_CHECK)
         self.assertEqual(check_for("com.exemple.inconnu"), DEFAULT_CHECK)
         self.assertTrue(set(VERIFICATIONS) <= set(CLASSIFICATION))
