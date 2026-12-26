@@ -16,6 +16,7 @@ PRIVATE_SUFFIXES = (".zip", ".log", ".apk", ".aab", ".jks", ".keystore", ".pem",
 REQUIRED_IGNORE_RULES = (
     "local_data/", "sessions/", "reports/*", ".env", "*.zip", "*.log",
     "*.apk", "build/", ".gradle/", "*.jks", "*.keystore", "*.pem", "*.p12", "*.pfx", ".env.*",
+    "recuperation_urgence_*.ps1",
 )
 
 
@@ -37,6 +38,7 @@ class RepoHygieneTests(unittest.TestCase):
                 name.startswith(PRIVATE_PREFIXES)
                 or name.endswith(PRIVATE_SUFFIXES)
                 or Path(name).name == ".env"
+                or Path(name).name.startswith("recuperation_urgence_")
                 or (Path(name).name.startswith(".env.") and not name.endswith(".example"))
             )
         ]

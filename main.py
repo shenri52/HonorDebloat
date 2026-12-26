@@ -32,6 +32,7 @@ from honor_debloat.actions import (
 from honor_debloat.device import inspect_device
 from honor_debloat.inventory import collect_inventory
 from honor_debloat.protection import get_protection, is_action_blocked
+from honor_debloat.recovery import run_recovery_script_mode
 from honor_debloat.report import write_reports
 from honor_debloat.session import Session
 from honor_debloat.review import (
@@ -61,6 +62,14 @@ def parse_args():
         "--review",
         action="store_true",
         help="Consulter le catalogue local sans connecter le téléphone.",
+    )
+    parser.add_argument(
+        "--recovery-script",
+        action="store_true",
+        help=(
+            "Sans téléphone : générer un script PowerShell autonome qui réactive les packages "
+            "modifiés (à garder pour les urgences, il ne nécessite que ADB)."
+        ),
     )
     parser.add_argument(
         "--clean",
@@ -100,10 +109,12 @@ def parse_args():
     )
     args = parser.parse_args()
 
-    modes = [args.review, args.actions, args.clean, bool(args.restore_session)]
+    modes = [args.review, args.actions, args.clean, bool(args.restore_session),
+             args.recovery_script]
     if sum(modes) > 1:
         parser.error(
-            "Choisir un seul mode : --review, --actions, --clean ou --restore-session."
+            "Choisir un seul mode : --review, --actions, --clean, --restore-session "
+            "ou --recovery-script."
         )
     if args.dry_run and not (args.clean or args.restore_session):
         parser.error("--dry-run s'utilise avec --clean ou --restore-session.")
@@ -443,6 +454,9 @@ def main():
     try:
         if args.review:
             return run_catalog_review()
+
+        if args.recovery_script:  # mode hors ligne : aucun téléphone requis
+            return run_recovery_script_mode(args.sessions_dir, args.output)
 
         adb = AdbClient(args.adb)
         print(f"ADB utilisé : {adb.executable}")
