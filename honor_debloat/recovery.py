@@ -196,7 +196,7 @@ catch {
     Write-Host "Impossible de verifier les appareils ADB : $_" -ForegroundColor Red
     exit 2
 }
-$appareils = $sortieAppareils -split '\r?\n' | Where-Object { $_ -match '\tdevice\s*
+$appareils = $sortieAppareils -split '\r?\n' | Where-Object { $_ -match '\tdevice' }
 if (-not $appareils) {
     Write-Host "Aucun telephone autorise. Branchez-le, deverrouillez-le et acceptez le debogage USB." -ForegroundColor Red
     exit 2
