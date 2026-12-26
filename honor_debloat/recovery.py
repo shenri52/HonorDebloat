@@ -176,12 +176,93 @@ if ($Serial) { $Prefixe = @('-s', $Serial) }
 
 function Invoke-Adb {
     param([string[]]$Arguments)
-    $sortie = & $Adb @Prefixe @Arguments 2>&1 | Out-String
-    return $sortie
+    $sortie = & $Adb @Prefixe @Arguments 2>&1
+    $codeRetour = $LASTEXITCODE
+    $texte = $sortie | Out-String
+    if ($codeRetour -ne 0) {
+        throw ("ADB a echoue (code $codeRetour) : adb $($Arguments -join ' ')" + [Environment]::NewLine + $texte)
+    }
+    if ($texte -match '(?im)^\s*(Failure|Error|Exception)\b') {
+        throw ("ADB a retourne une erreur : adb $($Arguments -join ' ')" + [Environment]::NewLine + $texte)
+    }
+    return $texte
 }
 
 # --- Verifier qu'un telephone est pret
-$appareils = (Invoke-Adb @('devices')) -split "`r?`n" | Where-Object { $_ -match '\tdevice\s*$' }
+try {
+    $sortieAppareils = Invoke-Adb @('devices')
+}
+catch {
+    Write-Host "Impossible de verifier les appareils ADB : $_" -ForegroundColor Red
+    exit 2
+}
+$appareils = $sortieAppareils -split '\r?\n' | Where-Object { $_ -match '\tdevice\s*
+if (-not $appareils) {
+    Write-Host "Aucun telephone autorise. Branchez-le, deverrouillez-le et acceptez le debogage USB." -ForegroundColor Red
+    exit 2
+}
+if ((-not $Serial) -and (@($appareils).Count -gt 1)) {
+    Write-Host "Plusieurs appareils detectes : relancez avec -Serial NUMERO." -ForegroundColor Red
+    exit 2
+}
+
+if ($Simulation) { Write-Host "SIMULATION : aucune commande n'est envoyee au telephone." -ForegroundColor Yellow }
+
+$echecs = 0
+foreach ($p in $Packages) {
+    $nom = $p.Package
+    $utilisateur = [string]$p.User
+    Write-Host ""
+    Write-Host "== $nom"
+
+    try {
+        if ($p.Reinstall) {
+            $cmd = @('shell', 'pm', 'install-existing', '--user', $utilisateur, $nom)
+            Write-Host "   adb $($cmd -join ' ')"
+            if (-not $Simulation) { Invoke-Adb $cmd | Out-Null }
+        }
+
+        $cmd = @('shell', 'pm', 'enable', '--user', $utilisateur, $nom)
+        Write-Host "   adb $($cmd -join ' ')"
+        if ($Simulation) { continue }
+        Invoke-Adb $cmd | Out-Null
+
+        # Verification : les deux commandes doivent reussir avant de conclure.
+        $sortieInstalles = Invoke-Adb @('shell', 'pm', 'list', 'packages', '--user', $utilisateur)
+        $sortieDesactives = Invoke-Adb @('shell', 'pm', 'list', 'packages', '-d', '--user', $utilisateur)
+        $installes = @($sortieInstalles -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+        $desactives = @($sortieDesactives -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+        if (@($installes | Where-Object { $_ -notmatch '^package:' }).Count -gt 0 -or
+            @($desactives | Where-Object { $_ -notmatch '^package:' }).Count -gt 0) {
+            throw "Reponse ADB inattendue pendant la verification."
+        }
+        if (-not ($installes -contains "package:$nom")) {
+            throw "Le package est toujours absent."
+        }
+        if ($desactives -contains "package:$nom") {
+            throw "Le package est toujours desactive."
+        }
+        Write-Host "   OK" -ForegroundColor Green
+    }
+    catch {
+        Write-Host "   ECHEC : $_" -ForegroundColor Red
+        $echecs++
+    }
+}
+
+Write-Host ""
+if ($Simulation) {
+    Write-Host "Simulation terminee. Relancez sans -Simulation pour reactiver."
+    exit 0
+}
+if ($echecs -gt 0) {
+    Write-Host "$echecs package(s) n'ont pas pu etre recuperes. Redemarrez le telephone et relancez, ou envoyez le message d'erreur." -ForegroundColor Red
+    exit 1
+}
+Write-Host "Tous les packages ont ete recuperes. Redemarrez le telephone." -ForegroundColor Green
+exit 0
+"""
+ }
 if (-not $appareils) {
     Write-Host "Aucun telephone autorise. Branchez-le, deverrouillez-le et acceptez le debogage USB." -ForegroundColor Red
     exit 2
