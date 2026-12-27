@@ -52,7 +52,7 @@ M;Risque modéré;moyenne;com.hihonor.aipluginengine;Moteur de plugins d'intelli
 M;Risque modéré;moyenne;com.hihonor.airlink;Partage AirLink.;;non;;Rien de visible attendu : vérifiez le partage Bluetooth et le Wi-Fi.
 M;Risque modéré;moyenne;com.hihonor.android.FloatTasks;Tâches flottantes.;;non;;Ouvrez une application en fenêtre flottante, puis l'aperçu des applications récentes : le multitâche normal fonctionne.
 M;Risque modéré;moyenne;com.hihonor.android.chr;Rapports de diagnostic.;;non;;Déconseillé pour l'instant. Si testé : appels entrants et sortants, SMS, historique des appels.
-M;Risque modéré;moyenne;com.hihonor.android.instantshare;Partage rapide entre appareils.;;non;;Partagez une photo avec le menu Partager : Bluetooth et vos applications de messagerie sont proposés.
+M;Risque modéré;moyenne;com.hihonor.android.instantshare;Partage rapide entre appareils.;;oui;2026-12-27;Partagez une photo avec le menu Partager : Bluetooth et vos applications de messagerie sont proposés.
 M;Risque modéré;moyenne;com.hihonor.android.mirrorshare;Duplication d'écran.;;oui;2026-12-26;"Ouvrez les réglages d'affichage : la duplication d'écran peut disparaître ; l'écran, le Wi-Fi et le Bluetooth fonctionnent."
 M;Risque modéré;moyenne;com.hihonor.android.projectmenu;Projection d'écran. Constaté sur l'appareil (2026-12-26) : le bouton « Projection sans fil » de « Plus de paramètres » ne répond plus, sans plantage.;;oui;2026-12-26;"Ouvrez « Plus de paramètres » : le bouton « Projection sans fil » ne répond plus (effet constaté, sans plantage) ; l'écran, le Wi-Fi et le Bluetooth fonctionnent."
 M;Risque modéré;moyenne;com.hihonor.android.thememanager;Thèmes (déjà désactivé).;;non;;Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.
@@ -71,7 +71,7 @@ M;Risque modéré;moyenne;com.hihonor.iconnect;Connexion entre appareils.;;non;;
 M;Risque modéré;moyenne;com.hihonor.koBackup;Sauvegarde HONOR.;;non;;Ouvrez les réglages de sauvegarde : l'écran s'affiche. À éviter si vous comptez restaurer une sauvegarde HONOR.
 M;Risque modéré;moyenne;com.hihonor.magazine;Magazine de l'écran de verrouillage.;;oui;2026-12-26;Allumez l'écran puis déverrouillez-le (code ou empreinte) : l'écran de verrouillage affiche l'heure et les notifications.
 M;Risque modéré;moyenne;com.hihonor.mediamaterial;Ressources de montage vidéo.;;oui;2026-12-26;"Galerie : ouvrez l'éditeur vidéo (moins de modèles possible, mais sans plantage) ; lisez une vidéo et prenez une photo."
-M;Risque modéré;moyenne;com.hihonor.nearby;Appareils à proximité.;;non;;Partagez une photo avec le menu Partager : Bluetooth et vos applications de messagerie sont proposés.
+M;Risque modéré;moyenne;com.hihonor.nearby;Appareils à proximité.;;oui;2026-12-27;Partagez une photo avec le menu Partager : Bluetooth et vos applications de messagerie sont proposés.
 M;Risque modéré;moyenne;com.hihonor.numberidentity;Identification des numéros appelants.;;non;;"Appelez-vous depuis un autre téléphone : l'écran d'appel entrant s'affiche ; testez aussi un appel sortant."
 M;Risque modéré;moyenne;com.swiftkey.swiftkeyconfigurator;Configuration du clavier SwiftKey.;;non;;Écrivez un message dans une application : le clavier s'affiche et fonctionne.
 M;Risque modéré;haute;com.touchtype.swiftkey;Clavier SwiftKey : ne pas désactiver s'il est votre clavier.;;non;;"Vérifiez d'abord que ce n'est pas votre clavier par défaut ; écrivez ensuite un message."

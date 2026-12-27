@@ -87,6 +87,8 @@ class ClassificationTests(unittest.TestCase):
             "com.hihonor.android.projectmenu": "2026-12-26",
             "com.hihonor.magazine": "2026-12-26",
             "com.hihonor.android.mirrorshare": "2026-12-26",
+            "com.hihonor.android.instantshare": "2026-12-27",
+            "com.hihonor.nearby": "2026-12-27",
         })
         for package in VERIFIED_ON_DEVICE:
             with self.subTest(package=package):

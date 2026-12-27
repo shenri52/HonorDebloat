@@ -227,6 +227,8 @@ VERIFIED_ON_DEVICE = {
     "com.hihonor.android.projectmenu": "2026-12-26",
     "com.hihonor.magazine": "2026-12-26",
     "com.hihonor.android.mirrorshare": "2026-12-26",
+    "com.hihonor.android.instantshare": "2026-12-27",
+    "com.hihonor.nearby": "2026-12-27",
 }
 
 # Paquets qui travaillent ensemble : à désactiver (et à restaurer) en bloc.
