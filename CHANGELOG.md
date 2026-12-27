@@ -16,6 +16,9 @@ Le projet n'a pas encore de version publiée. Ce journal regroupe les évolution
 - Résumé d'arrêt détaillé quand une action échoue en `--clean`, avec la commande exacte de reprise.
 - Liste de vérifications après désactivation : colonne `verification` du classement, affichée à la fin de `--clean` et `--actions` pour chaque package désactivé.
 - `com.hihonor.hnstartupguide` (assistant de configuration, exécuté après une réinitialisation d'usine) et `com.hihonor.lens` (lecture des QR codes) passent en « À conserver » : le programme refuse de les désactiver.
+- Le script d'urgence ignore les sessions d'un autre modèle de téléphone (un dépôt par téléphone) et vérifie les codes retour d'ADB.
+- Dependabot attend 14 jours avant de proposer une nouvelle version d'une action GitHub.
+- Un test dépendait des fins de ligne de la plateforme et échouait sous Windows : corrigé.
 - Script de récupération d'urgence : `--recovery-script` génère, sans téléphone, un script PowerShell autonome qui réactive ou réinstalle les packages modifiés (jamais l'inverse), avec ADB seul.
 - Avertissements non bloquants : package non validé sur appareil, groupe de packages liés traité en partie, désinstallation (perte de données, jamais validée sur appareil réel).
 - Le classement expose la confiance, le statut « validé sur appareil » (désactivation) avec sa date, et les groupes de packages liés. Neuf packages sont validés à ce jour sur un HONOR Magic4 Lite.

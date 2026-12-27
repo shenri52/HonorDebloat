@@ -5,3 +5,7 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # Délai avant de proposer une version toute neuve (Dependabot : 3 jours par défaut) :
+    # une version publiée depuis moins de 14 jours n'est pas proposée.
+    cooldown:
+      default-days: 14

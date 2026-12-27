@@ -34,14 +34,29 @@ def collect_targets(sessions_dir: Path | str) -> dict:
 
     originals: dict[str, dict] = {}   # package -> {"before": ..., "user": ...} (le plus ancien)
     reinstall: set[str] = set()
+    loaded = []
     for path in sorted(p for p in base.iterdir() if p.is_dir()):
         try:
             session = Session.load(path)
-            states = session.original_states()
-            entries = session.entries()
+            loaded.append((path, session, session.original_states(), session.entries()))
         except SessionError as exc:
             result["warnings"].append(f"Session ignorée ({path.name}) : {exc}")
-            continue
+
+    # Un dépôt par téléphone : si des sessions viennent de modèles différents, seules celles
+    # du téléphone le plus récent servent au script (réactiver sur un autre appareil est inutile
+    # et prête à confusion).
+    if loaded:
+        current = _identity(loaded[-1][1])
+        foreign = [p.name for p, s, _, _ in loaded if _identity(s) != current]
+        if foreign:
+            result["warnings"].append(
+                "Sessions d'un autre téléphone ignorées (" + ", ".join(foreign) + ") : le script "
+                f"ne concerne que {current[0] or 'le dernier appareil utilisé'}. "
+                "Utilisez un dossier de projet distinct par téléphone."
+            )
+            loaded = [item for item in loaded if _identity(item[1]) == current]
+
+    for path, session, states, entries in loaded:
         result["sessions"] += 1
         default_user = session.meta.get("android_user_id")
         for entry in entries:
@@ -76,6 +91,12 @@ def collect_targets(sessions_dir: Path | str) -> dict:
                 {"package": package, "user": int(user), "reinstall": package in reinstall}
             )
     return result
+
+
+def _identity(session: Session) -> tuple:
+    """Modèle et nom de code de l'appareil enregistrés dans la session."""
+    device = session.meta.get("device") or {}
+    return (device.get("model"), device.get("device"))
 
 
 def build_script(targets: list[dict], generated_at: datetime | None = None) -> str:

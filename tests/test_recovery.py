@@ -105,6 +105,28 @@ class RecoveryScriptTests(unittest.TestCase):
         data = collect_targets(self.sessions)
         self.assertEqual([t["package"] for t in data["targets"]], ["com.example.a"])
 
+    def test_sessions_of_another_phone_model_are_ignored(self):
+        enabled = {"installed": True, "enabled": True}
+        other = dict(make_device(), model="AUTRE-MODELE", device="autre")
+        old = Session.create(self.sessions, other, make_inventory([("com.example.old", "system", True)]))
+        (old.path / "journal.jsonl").write_text(json.dumps(
+            {"action": "disable", "package": "com.example.old", "ok": True,
+             "before": enabled, "user_id": 0}) + "\n", encoding="utf-8")
+        forge_session(self.sessions, [("com.example.current", "disable", enabled, 0)])
+        data = collect_targets(self.sessions)
+        self.assertEqual([t["package"] for t in data["targets"]], ["com.example.current"])
+        self.assertEqual(data["sessions"], 1)
+        self.assertEqual(len(data["warnings"]), 1)
+        self.assertIn("autre téléphone", data["warnings"][0])
+        self.assertIn(old.path.name, data["warnings"][0])
+
+    def test_sessions_of_one_phone_raise_no_warning(self):
+        self.real_session()
+        self.real_session()
+        data = collect_targets(self.sessions)
+        self.assertEqual(data["warnings"], [])
+        self.assertEqual(data["sessions"], 2)
+
     def test_no_sessions_generates_nothing(self):
         code = run_recovery_script_mode(self.sessions, self.out, print_fn=self.printed.append)
         self.assertEqual(code, 2)
