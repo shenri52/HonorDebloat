@@ -16,9 +16,9 @@ from honor_debloat.session import Session
 from tests.fake_adb import MultiFakeAdb, make_device, make_inventory
 
 ALLOW = {
-    "com.example.a": frozenset({"disable", "uninstall"}),
+    "com.example.a": frozenset({"disable"}),
     "com.example.b": frozenset({"disable"}),
-    "com.example.user": frozenset({"disable", "uninstall"}),
+    "com.example.user": frozenset({"disable"}),
 }
 ENTRIES = [
     ("com.example.a", "system", True),
@@ -55,49 +55,46 @@ class OfferedActionsTests(Base):
     def test_only_allowlisted_actions_and_never_protected(self):
         rows = {r["package"]: r["actions"] for r in eligible_rows(self.inv, ALLOW)}
         self.assertEqual(set(rows), {"com.example.a", "com.example.b", "com.example.user"})
-        self.assertEqual(rows["com.example.a"], ["disable", "uninstall"])
+        self.assertEqual(rows["com.example.a"], ["disable"])
         self.assertEqual(rows["com.example.b"], ["disable"])
 
-    def test_user_installed_apps_cannot_be_uninstalled(self):
-        self.assertEqual(rows_for(self.inv, "com.example.user"), ["disable"])
+    def test_uninstall_is_never_offered_even_if_a_file_asks_for_it(self):
+        forged = {name: frozenset({"disable", "uninstall"}) for name in ALLOW}
+        for row in eligible_rows(self.inv, forged):
+            with self.subTest(package=row["package"]):
+                self.assertEqual(row["actions"], ["disable"])
 
     def test_already_disabled_is_not_offered_disable(self):
         entry = {"package": "com.example.a", "kind": "system", "enabled": False}
-        self.assertEqual(offered_actions(entry, ALLOW), ["uninstall"])
+        self.assertEqual(offered_actions(entry, ALLOW), [])
 
     def test_empty_allowlist_offers_nothing(self):
         self.assertEqual(eligible_rows(self.inv, {}), [])
-
-
-def rows_for(inv, package):
-    return {r["package"]: r["actions"] for r in eligible_rows(inv, ALLOW)}[package]
-
-
 class ParseSelectionTests(Base):
     def setUp(self):
         super().setUp()
         self.rows = eligible_rows(self.inv, ALLOW)  # a, b, user
 
     def test_valid_selection_and_ranges(self):
-        plan = parse_selection("1u 2d", self.rows)
+        plan = parse_selection("1d 2d", self.rows)
         self.assertEqual([(r["package"], a) for r, a in plan],
-                         [("com.example.a", "uninstall"), ("com.example.b", "disable")])
+                         [("com.example.a", "disable"), ("com.example.b", "disable")])
         self.assertEqual(len(parse_selection("1-3d", self.rows)), 3)
 
     def test_last_choice_wins(self):
-        plan = parse_selection("1u 1d", self.rows)
-        self.assertEqual([a for _, a in plan], ["disable"])
+        plan = parse_selection("1d 1d", self.rows)
+        self.assertEqual([a for _, a in plan], ["disable"])  # un package n'est listé qu'une fois
 
     def test_invalid(self):
         for bad in ("x", "4d", "0d", "3-1d", "1", "1x"):
             with self.subTest(bad=bad), self.assertRaises(SelectionError):
                 parse_selection(bad, self.rows)
 
-    def test_action_not_offered(self):
-        with self.assertRaises(SelectionError):
-            parse_selection("2u", self.rows)   # b : disable seulement
-        with self.assertRaises(SelectionError):
-            parse_selection("3u", self.rows)   # application utilisateur
+    def test_uninstall_selection_is_refused_with_a_clear_message(self):
+        for token in ("1u", "2U", "1-3u"):
+            with self.subTest(token=token), self.assertRaisesRegex(
+                    SelectionError, "désinstallation n'est pas proposée"):
+                parse_selection(token, self.rows)
 
 
 class CleanModeTests(Base):
@@ -126,8 +123,8 @@ class CleanModeTests(Base):
         self.assertEqual(self.adb.mutations(), [])
 
     def test_successful_run_is_journaled_with_before_state(self):
-        self.assertEqual(self.clean("1u 2d", "CONFIRMER 2 ACTIONS"), 0)
-        self.assertFalse(self.adb.pkgs["com.example.a"]["installed"])
+        self.assertEqual(self.clean("1d 2d", "CONFIRMER 2 ACTIONS"), 0)
+        self.assertTrue(self.adb.pkgs["com.example.a"]["disabled"])
         self.assertTrue(self.adb.pkgs["com.example.b"]["disabled"])
         (session_dir,) = self.sessions()
         all_entries = Session.load(session_dir).entries()
@@ -138,7 +135,7 @@ class CleanModeTests(Base):
         self.assertEqual([e["package"] for e in entries], ["com.example.a", "com.example.b"])
         self.assertTrue(all(e["ok"] for e in entries))
         self.assertEqual(entries[0]["before"], {"installed": True, "enabled": True})
-        self.assertEqual(entries[0]["after"]["installed"], False)
+        self.assertEqual(entries[0]["after"], {"installed": True, "enabled": False})
 
     def test_run_stops_at_first_failure_and_logs_it(self):
         self.adb.fail_disable.add("com.example.b")
@@ -181,7 +178,7 @@ class CleanModeTests(Base):
         self.assertNotIn("ARRÊT", "\n".join(self.out))
 
     def test_protected_packages_are_never_touched(self):
-        self.clean("1u", "CONFIRMER 1 ACTION")
+        self.clean("1d", "CONFIRMER 1 ACTION")
         touched = {c[-1] for c in self.adb.mutations()}
         self.assertNotIn("com.android.phone", touched)
         self.assertNotIn("com.example.notlisted", touched)
@@ -264,13 +261,11 @@ class PreviewWarningTests(FixedVerification, Base):
         self.assertEqual(self.run_clean(f"{index}d", "CONFIRMER 1 ACTION"), 0)
         self.assertTrue(self.adb.pkgs[GROUP[0]]["disabled"])
 
-    def test_uninstall_preview_always_warns_about_data_loss(self):
-        self.allow[GROUP[0]] = frozenset({"disable", "uninstall"})
+    def test_uninstall_typed_in_the_menu_changes_nothing(self):
         index = self.rows().index(GROUP[0]) + 1
-        self.assertEqual(self.run_clean(f"{index}u", dry_run=True), 0)
-        text = "\n".join(self.out)
-        self.assertIn("jamais été validée sur un téléphone réel", text)
-        self.assertIn("données de l'application seront perdues", text)
+        self.assertEqual(self.run_clean(f"{index}u"), 1)
+        self.assertIn("désinstallation n'est pas proposée", "\n".join(self.out))
+        self.assertEqual(self.adb.mutations(), [])
 
     def test_validated_package_alone_shows_no_warning(self):
         index = self.rows().index("com.android.egg") + 1
@@ -294,20 +289,11 @@ class RestoreTests(Base):
             input_fn=scripted(*answers), print_fn=self.out.append, **kw)
 
     def test_full_roundtrip(self):
-        session_dir = self.do_clean("1u 2d", "CONFIRMER 2 ACTIONS")
+        session_dir = self.do_clean("1d 2d", "CONFIRMER 2 ACTIONS")
         self.assertEqual(self.restore(session_dir, "CONFIRMER RESTAURER 2"), 0)
         for name in ("com.example.a", "com.example.b"):
             self.assertEqual(package_state(self.adb, "S", 0, name),
                              {"installed": True, "enabled": True})
-
-    def test_previously_disabled_package_is_redisabled(self):
-        self.adb.pkgs["com.example.a"]["disabled"] = True
-        self.inv["packages"][0]["enabled"] = False
-        session_dir = self.do_clean("1u", "CONFIRMER 1 ACTION")
-        self.assertEqual(self.restore(session_dir, "CONFIRMER RESTAURER 1"), 0)
-        self.assertEqual(package_state(self.adb, "S", 0, "com.example.a"),
-                         {"installed": True, "enabled": False})
-
     def test_dry_run_and_wrong_phrase_change_nothing(self):
         session_dir = self.do_clean("1d", "CONFIRMER 1 ACTION")
         before = len(self.adb.mutations())

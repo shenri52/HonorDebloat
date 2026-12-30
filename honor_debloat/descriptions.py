@@ -1,7 +1,7 @@
 """Conservative, manually reviewed package descriptions.
 
 Unknown packages deliberately remain unidentified. Descriptions are informational
-only and never imply that a package is safe to disable or uninstall.
+only and never imply that a package is safe to disable.
 
 HONOR-specific descriptions are cross-checked against community package references
 for HONOR firmware; they are not proof that behavior is identical on every model.

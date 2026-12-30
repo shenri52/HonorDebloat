@@ -13,7 +13,7 @@ Petit compagnon Android local destiné à compléter l'inventaire ADB de HonorDe
 - Associe chaque libellé à son identifiant exact de package.
 - Exclut le compagnon lui-même du résultat.
 - Produit un JSON local avec `package`, `app_label`, `display_name`, les sources et `entry_type`.
-- N'exécute aucune commande de modification, ne désactive ni ne désinstalle rien.
+- N'exécute aucune commande de modification, ne désactive rien.
 - Ne demande pas l'accès Internet, aux contacts, aux fichiers privés, aux comptes ou aux identifiants de l'appareil.
 
 Le JSON ne contient que les entrées retournées par `PackageManager`. La future intégration Python devra joindre les libellés à l'inventaire ADB par égalité exacte du champ `package`. Elle ne devra jamais créer de package à partir d'un libellé, ni écraser un identifiant technique.

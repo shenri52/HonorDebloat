@@ -1,5 +1,5 @@
 name: Valider un package sur mon appareil
-description: Partager le résultat d'un essai de désactivation (ou de désinstallation, expérimentale).
+description: Partager le résultat d'un essai de désactivation.
 labels: ["validation"]
 body:
   - type: markdown
@@ -20,7 +20,6 @@ body:
       options:
         - label: Désactivation
         - label: Réactivation / restauration de la session
-        - label: Désinstallation (expérimentale, risque de perte de données)
   - type: input
     id: device
     attributes:

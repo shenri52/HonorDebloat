@@ -4,7 +4,6 @@ from unittest.mock import patch
 from honor_debloat.actions import (
     disable_package,
     enable_package,
-    uninstall_package,
     restore_package,
 )
 from honor_debloat.adb import AdbError
@@ -20,7 +19,6 @@ class FakeAdb:
         # Pannes simulées uniquement après le lancement de l'action.
         self.fail_help = False
         self.fail_disable = False
-        self.uninstall_keeps_installed = False
 
     def shell(self, serial, *args):
         self.calls.append(args)
@@ -45,11 +43,6 @@ class FakeAdb:
         if args[:2] == ("pm", "enable"):
             self.disabled = False
             return "Package new state: enabled"
-
-        if args[:2] == ("pm", "uninstall"):
-            if not self.uninstall_keeps_installed:
-                self.installed = False
-            return "Success"
 
         if args[:3] == ("cmd", "package", "install-existing"):
             self.installed = True
@@ -130,31 +123,6 @@ class PackageActionTests(unittest.TestCase):
         )
         self.assertTrue(result["verified"])
         self.assertFalse(self.adb.disabled)
-
-    def test_uninstall_targets_only_selected_user(self):
-        result = uninstall_package(
-            self.adb, "serial", 10, "com.example.app",
-        )
-        self.assertTrue(result["verified"])
-        self.assertFalse(self.adb.installed)
-        self.assertIn(
-            ("pm", "uninstall", "--user", "10", "com.example.app"),
-            self.adb.calls,
-        )
-
-    def test_uninstall_fails_if_package_remains_after_command(self):
-        self.adb.uninstall_keeps_installed = True
-
-        with self.assertRaises(AdbError):
-            uninstall_package(
-                self.adb, "serial", 10, "com.example.app",
-            )
-
-        self.assertIn(
-            ("pm", "uninstall", "--user", "10", "com.example.app"),
-            self.adb.calls,
-        )
-
     def test_restore_uses_install_existing_and_verifies(self):
         self.adb.installed = False
         result = restore_package(
@@ -176,14 +144,14 @@ class PackageActionTests(unittest.TestCase):
     def test_production_policy_blocks_sim_manager(self):
         self.policy_patcher.stop()
         with self.assertRaises(PermissionError):
-            uninstall_package(
+            disable_package(
                 self.adb, "serial", 10, "com.hihonor.dsdscardmanager"
             )
         self.assertEqual(self.adb.calls, [])
 
     def test_invalid_package_is_rejected(self):
         with self.assertRaises(ValueError):
-            uninstall_package(
+            disable_package(
                 self.adb, "serial", 10, "com.example.app; pm clear",
             )
 

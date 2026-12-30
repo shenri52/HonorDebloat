@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 SCHEMA_VERSION = 1
+# « uninstall » n'est plus proposé, mais reste lu pour restaurer d'éventuelles sessions anciennes.
 MODIFYING_ACTIONS = frozenset({"disable", "uninstall"})
 _DEVICE_KEYS = ("manufacturer", "model", "device", "product", "android_version", "build")
 

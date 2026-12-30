@@ -45,7 +45,7 @@ public final class MainActivity extends Activity {
         explanation.setText(
                 "Cet outil lit les packages visibles pour l'utilisateur Android courant " +
                 "et demande à Android leur libellé officiel dans la langue du téléphone.\n\n" +
-                "Lecture seule : aucune application n'est désactivée ou désinstallée. " +
+                "Lecture seule : aucune application n'est modifiée. " +
                 "Aucun accès Internet, compte, numéro de série ou IMEI n'est demandé.\n\n" +
                 "Le fichier exporté contient les noms et identifiants des applications installées. " +
                 "Conserve-le localement et ne le publie pas."

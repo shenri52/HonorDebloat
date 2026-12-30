@@ -19,7 +19,7 @@ Aucun téléphone, aucun ADB ni aucune bibliothèque tierce n'est nécessaire : 
 ## Règles à respecter
 
 1. **Un test accompagne chaque changement de comportement**, surtout pour les protections, le journal et la restauration.
-2. **Aucune protection ne s'affaiblit** : la liste « À conserver » reste bloquée, la désinstallation reste limitée aux applications préinstallées, rien ne s'exécute sans liste d'autorisation ni confirmation.
+2. **Aucune protection ne s'affaiblit** : la liste « À conserver » reste bloquée, le programme ne désinstalle rien (désactivation seule), rien ne s'exécute sans liste d'autorisation ni confirmation.
 3. **Bibliothèque standard uniquement** (Python 3.10 ou plus).
 4. **`classification.py` est la source de vérité** du classement. Après l'avoir modifié, régénérez les fichiers fournis puis lancez les tests :
 

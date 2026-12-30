@@ -14,7 +14,7 @@ from honor_debloat.recovery import build_script, collect_targets, run_recovery_s
 from honor_debloat.session import Session
 from tests.fake_adb import MultiFakeAdb, make_device, make_inventory
 
-ALLOW = {name: frozenset({"disable", "uninstall"}) for name in ("com.example.a", "com.example.b")}
+ALLOW = {name: frozenset({"disable"}) for name in ("com.example.a", "com.example.b")}
 ROW = re.compile(r"^    @\{ Package = '[A-Za-z0-9_.]+'; User = \d+; Reinstall = \$(true|false) \}[,]?$")
 
 
@@ -48,15 +48,26 @@ class RecoveryScriptTests(unittest.TestCase):
         inventory = make_inventory([("com.example.a", "system", True), ("com.example.b", "system", True)])
         session = Session.create(self.sessions, make_device(), inventory)
         apply_logged(adb, "S", 0, session, "com.example.a", "disable", allowlist=ALLOW)
-        apply_logged(adb, "S", 0, session, "com.example.b", "uninstall", allowlist=ALLOW)
+        apply_logged(adb, "S", 0, session, "com.example.b", "disable", allowlist=ALLOW)
         return session
 
-    def test_lists_modified_packages_with_reinstall_flag(self):
+    def test_lists_modified_packages(self):
         self.real_session()
         data = collect_targets(self.sessions)
         self.assertEqual(
             [(t["package"], t["user"], t["reinstall"]) for t in data["targets"]],
-            [("com.example.a", 0, False), ("com.example.b", 0, True)])
+            [("com.example.a", 0, False), ("com.example.b", 0, False)])
+
+    def test_old_sessions_with_an_uninstall_entry_still_set_the_reinstall_flag(self):
+        # Sessions créées avant le retrait de la désinstallation : encore comprises.
+        enabled = {"installed": True, "enabled": True}
+        forge_session(self.sessions, [("com.example.a", "disable", enabled, 0),
+                                      ("com.example.b", "uninstall", enabled, 0)])
+        data = collect_targets(self.sessions)
+        self.assertEqual(
+            [(t["package"], t["reinstall"]) for t in data["targets"]],
+            [("com.example.a", False), ("com.example.b", True)])
+        self.assertIn("Reinstall = $true", build_script(data["targets"]))
 
     def test_script_can_only_re_enable_never_disable_or_uninstall(self):
         self.real_session()
