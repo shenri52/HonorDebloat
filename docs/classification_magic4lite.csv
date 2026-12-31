@@ -159,4 +159,4 @@ K;À conserver;moyenne;com.hihonor.searchservice;Service de recherche HONOR.;;no
 K;À conserver;haute;com.hihonor.smartshot;Captures d'écran.;;non;;
 K;À conserver;moyenne;com.hihonor.systemappsupdater;Mises à jour des applications système.;;non;;
 K;À conserver;moyenne;com.hihonor.systemmanager;"Gestionnaire système HONOR ; fonctions de maintenance et de gestion de l'appareil.";;non;;
-K;À conserver;moyenne;com.hihonor.systemserver;Services système internes à MagicOS HONOR ; rôle précis non isolé.;;non;;
+K;À conserver;moyenne;com.hihonor.systemserver;"Services système internes à MagicOS HONOR ; rôle précis non isolé.";;non;;
