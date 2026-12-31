@@ -237,6 +237,8 @@ VERIFIED_ON_DEVICE = {
     "com.hihonor.android.mirrorshare": "2026-12-26",
     "com.hihonor.android.instantshare": "2026-12-27",
     "com.hihonor.nearby": "2026-12-27",
+    "com.hihonor.airlink": "2026-12-29",
+    "com.hihonor.iconnect": "2026-12-29",
 }
 
 # Paquets qui travaillent ensemble : à désactiver (et à restaurer) en bloc.

@@ -4,6 +4,8 @@ Ce document explique comment le classement du projet (`docs/classification_magic
 
 ## Méthode et licence
 
+**Le classement du projet reste la source principale** : il vient de notre propre analyse des packages et des essais sur appareil. UAD-ng n'a servi que de **contrôle** : sur 156 packages, 3 ont changé de niveau et 12 de niveau de confiance ; tout le reste est inchangé.
+
 - Date du recoupement : 2026-12-30, avec la base de UAD-ng à l'état du 2026-12-28 (commit `eeff282`).
 - La base de UAD-ng est publiée sous **licence GPL-3.0**, alors que ce projet est sous licence MIT. Pour cette raison, **aucun texte et aucune table de leur base n'est copié dans ce dépôt**. Nous avons seulement comparé, package par package, leur évaluation (« Recommended », « Advanced », « Expert », « Unsafe ») à notre propre niveau, puis décidé avec nos propres mots.
 - Le recoupement se refait avec l'outil fourni, à partir d'un fichier que vous téléchargez vous-même (`resources/assets/uad_lists.json` dans le dépôt de UAD-ng) :
