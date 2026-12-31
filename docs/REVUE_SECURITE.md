@@ -1,13 +1,13 @@
 # Revue de sécurité des chemins d'action
 
-Périmètre : `honor_debloat/actions.py`, `adb.py`, `protection.py`, `main.py` (mode actions) et les modules ajoutés (`allowlist.py`, `session.py`, `cleaner.py`). La revue de sécurité et les tests associés ont été réalisés sur appareil **simulé** uniquement ; aucun scénario de cette revue n'a été exécuté sur un téléphone réel. Cela ne contredit pas les essais fonctionnels distincts décrits dans le README : la désactivation a été validée sur de nombreux packages du HONOR Magic4 Lite, et la restauration sur un seul. Le programme ne propose plus de désinstallation (retirée le 2026-12-27, voir ci-dessous).
+Périmètre : `honor_debloat/actions.py`, `adb.py`, `protection.py`, `main.py` (mode actions) et les modules ajoutés (`allowlist.py`, `session.py`, `cleaner.py`). La revue de sécurité et les tests associés ont été réalisés sur appareil **simulé** uniquement ; aucun scénario de cette revue n'a été exécuté sur un téléphone réel. Cela ne contredit pas les essais fonctionnels distincts décrits dans le README : la désactivation a été validée sur de nombreux packages du HONOR Magic4 Lite, et la restauration sur un seul.
 
 ## Points solides à conserver
 
 - Les noms de package et l'identifiant utilisateur sont validés par expression régulière avant toute commande. `adb shell` concatène ses arguments côté téléphone : cette validation est ce qui empêche l'injection de commande.
 - Politique qui refuse par défaut : un package inconnu est bloqué.
 - Chaque action est vérifiée par relecture de `pm list packages`, pas par le texte affiché. C'est important : selon sa version, `adb shell` ne propage pas toujours le code de retour de la commande distante.
-- L'utilisateur Android est détecté, jamais supposé égal à 0. Le programme ne désinstalle rien.
+- L'utilisateur Android est détecté, jamais supposé égal à 0.
 - Les actions de modification exigent `compatible_exact` (modèle, Android et build).
 - Aucun numéro de série n'est écrit dans les rapports ni dans les sessions.
 
@@ -15,10 +15,9 @@ Périmètre : `honor_debloat/actions.py`, `adb.py`, `protection.py`, `main.py` (
 
 | Gravité | Constat | Correction |
 | --- | --- | --- |
-| Moyenne | `enable_package` et `restore_package` appliquaient la politique de protection. Un package inconnu ou protégé désactivé ou retiré ne pouvait plus être ramené par l'outil : piège. | La récupération n'est plus soumise à la politique (elle ne fait que revenir vers l'état d'origine). Les actions qui retirent ou désactivent restent bloquées. **Décision révisée (2026-12-23, après revue externe)** : réactiver et réinstaller restent libres, sinon l'outil ne pourrait plus réparer ses propres actions. En revanche, remettre un package à l'état « désactivé » est une désactivation : `restore_to_state` la refuse pour un package protégé (voir la ligne suivante). Un test dédié (`RecoveryIsNotGatedTests`) verrouille la partie libre. |
+| Moyenne | `enable_package` et `restore_package` appliquaient la politique de protection. Un package inconnu ou protégé déjà désactivé ne pouvait plus être réactivé par l'outil : piège. | La réactivation est autorisée pour revenir à l'état d'origine. En revanche, remettre un package à l'état « désactivé » reste soumis à la politique : `restore_to_state` refuse cette opération pour un package protégé (voir la ligne suivante). Un test dédié (`RecoveryIsNotGatedTests`) verrouille ce comportement. |
 | Moyenne | L'état d'origine n'était pas enregistré : on ne pouvait pas savoir qu'un package était déjà désactivé avant l'action. | Chaque session enregistre l'état avant/après de chaque opération (`session.py`) ; `restore_to_state` ramène le package exactement à cet état et le vérifie. |
 | Moyenne | Aucune action n'était possible (la politique bloquait tout, sans mécanisme d'autorisation). | Liste d'autorisation locale choisie par l'utilisateur, vide par défaut, action par action. Un package protégé dans le fichier provoque une erreur au chargement ; il ne peut jamais être débloqué. |
-| Moyenne | La désinstallation (`pm uninstall --user`) n'avait jamais été validée sur un téléphone réel, détruit les données de l'application et n'est pas réversible pour ces données. | **Fonction retirée** (2026-12-27) : plus d'action, de menu, de sélection `u` ni de valeur `uninstall` dans la liste d'autorisation (un ancien fichier est refusé avec un message clair). Seule la désactivation, réversible, est proposée. La lecture des anciennes sessions et la réinstallation à la restauration sont conservées pour pouvoir annuler d'éventuels essais passés. |
 | Moyenne | 156 packages système restaient « non évalués » (dont Play Store ou la mise à jour système) : rien n'empêchait de les mettre dans la liste d'autorisation. | Classement complet dans `honor_debloat/classification.py`. Les 78 packages « À conserver » deviennent des protections préventives non autorisables (test dédié). Le classement vient d'une analyse des noms, **pas d'un test sur appareil** : colonne « confiance » à l'appui. |
 | Faible | Plusieurs libellés du catalogue affichaient `?` à la place des accents. | Corrigé dans `main.py`. |
 | Faible | Aucun signal quand on sélectionne un package jamais testé sur appareil, ou une partie seulement d'un groupe de packages liés (Link to Windows). | Avertissements non bloquants dans l'aperçu de `--clean` (donc aussi en `--dry-run`) et dans `--actions`. Pas de blocage : la liste d'autorisation reste le choix explicite de l'utilisateur, et presque tous les packages sont encore non validés. |
