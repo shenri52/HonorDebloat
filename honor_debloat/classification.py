@@ -137,6 +137,7 @@ _ROWS = [
     ("com.hihonor.android.FloatTasks", MODERATE, H, "Tâches flottantes."),
     ("com.hihonor.android.chr", MODERATE, MID, "Rapports de diagnostic."),
     ("com.hihonor.android.instantshare", MODERATE, MID, "Partage rapide entre appareils."),
+    ("com.hihonor.android.launcher", KEEP, H, "Lanceur d'applications et écran d'accueil HONOR."),
     ("com.hihonor.android.magicx.media.audioengine", KEEP, MID, "Moteur audio."),
     ("com.hihonor.android.mirrorshare", MODERATE, MID, "Duplication d'écran."),
     ("com.hihonor.android.projectmenu", MODERATE, MID,
@@ -157,6 +158,7 @@ _ROWS = [
     ("com.hihonor.browserhomepage", MODERATE, MID, "Page d'accueil du navigateur HONOR."),
     ("com.hihonor.calculator", OPTIONAL, H, "Calculatrice."),
     ("com.hihonor.calendar", OPTIONAL, H, "Agenda HONOR (déjà désactivé)."),
+    ("com.hihonor.camera", KEEP, H, "Application Appareil photo HONOR."),
     ("com.hihonor.carrierlocation", KEEP, MID, "Localisation liée à l'opérateur."),
     ("com.hihonor.contacts", MODERATE, MID, "Contacts HONOR (déjà désactivé)."),
     ("com.hihonor.contacts.sync", KEEP, MID, "Synchronisation des contacts."),
@@ -192,6 +194,7 @@ _ROWS = [
     ("com.hihonor.ouc", KEEP, H, "Mises à jour système (OTA)."),
     ("com.hihonor.pcassistant", LOW, MID, "Assistant PC."),
     ("com.hihonor.photos", KEEP, MID, "Galerie HONOR, liée à l'appareil photo."),
+    ("com.hihonor.powergenie", KEEP, H, "Service HONOR de gestion de l'énergie et des applications en arrière-plan."),
     ("com.hihonor.printservice", LOW, MID,
      "Service d'impression HONOR. Constaté sur l'appareil (2026-12-23) : dans le menu Impression, "
      "l'état « activé » disparaît et la page est vide, sans plantage ; l'enregistrement en PDF "
@@ -202,6 +205,8 @@ _ROWS = [
     ("com.hihonor.searchservice", KEEP, MID, "Service de recherche HONOR."),
     ("com.hihonor.smartshot", KEEP, H, "Captures d'écran."),
     ("com.hihonor.systemappsupdater", KEEP, MID, "Mises à jour des applications système."),
+    ("com.hihonor.systemmanager", KEEP, MID, "Gestionnaire système HONOR ; fonctions de maintenance et de gestion de l'appareil."),
+    ("com.hihonor.systemserver", KEEP, MID, "Services système internes à MagicOS HONOR ; rôle précis non isolé."),
     ("com.hihonor.videoeditor", OPTIONAL, MID, "Éditeur vidéo (déjà désactivé)."),
     # --- Tiers ----------------------------------------------------------------
     ("com.microsoftsdk.crossdeviceservicebroker", LOW, MID, "Liaison Microsoft « Link to Windows »."),
