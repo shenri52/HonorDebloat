@@ -11,57 +11,32 @@ from .actions import (
     disable_package,
     package_state,
     restore_to_state,
-    uninstall_package,
 )
 from .adb import AdbError
 from .classification import CLASSIFICATION, GROUPS, VERIFIED_ON_DEVICE, check_for
 from .protection import is_action_blocked, is_protected
 from .session import Session, SessionError, redact
 
-ACTION_LABELS = {
-    "disable": "DÉSACTIVER",
-    "uninstall": "DÉSINSTALLER (utilisateur courant)",
-}
-_LETTER_TO_ACTION = {"d": "disable", "u": "uninstall"}
-_SELECTION_RE = re.compile(r"^(\d+)(?:-(\d+))?([du])$", re.IGNORECASE)
+ACTION_LABELS = {"disable": "DÉSACTIVER"}
+_LETTER_TO_ACTION = {"d": "disable"}
+_SELECTION_RE = re.compile(r"^(\d+)(?:-(\d+))?(d)$", re.IGNORECASE)
 
 
 class SelectionError(ValueError):
     """Sélection saisie invalide ou action non proposée."""
 
 
-def uninstall_allowed_for(entry: dict) -> bool:
-    """Seule une application préinstallée (système) peut être désinstallée par l'outil.
-
-    Une application installée par l'utilisateur ne peut pas être ramenée par
-    `install-existing` : la désinstaller détruirait ses données sans retour.
-    Règle partagée par `--clean` et `--actions` pour qu'elles ne divergent pas.
-    """
-    return entry.get("kind") == "system"
-
-
 def offered_actions(entry: dict, allowlist) -> list[str]:
     """Actions proposables pour un package de l'inventaire (jamais de décision implicite)."""
     package = entry["package"]
     actions = []
-    for action in ("disable", "uninstall"):
+    for action in ("disable",):
         if is_action_blocked(package, action, allowlist):
             continue
-        if action == "disable" and entry.get("enabled") is False:
+        if entry.get("enabled") is False:
             continue  # déjà désactivé
-        if action == "uninstall" and not uninstall_allowed_for(entry):
-            continue
         actions.append(action)
     return actions
-
-
-def uninstall_warning(package: str) -> str:
-    """Avertissement systématique avant toute désinstallation."""
-    return (
-        f"{package} : la désinstallation n'a jamais été validée sur un téléphone réel, et les "
-        "données de l'application seront perdues (la restauration réinstalle l'application, "
-        "pas ses données)."
-    )
 
 
 def unverified_warning(package: str) -> str | None:
@@ -102,10 +77,8 @@ def group_warnings(packages, inventory: dict) -> list[str]:
 def preview_warnings(plan: list[tuple[dict, str]], inventory: dict) -> list[str]:
     packages = [row["package"] for row, _ in plan]
     lines = []
-    for row, action in plan:
-        if action == "uninstall":
-            lines.append(uninstall_warning(row["package"]))
-        elif (warning := unverified_warning(row["package"])):
+    for row, _ in plan:
+        if (warning := unverified_warning(row["package"])):
             lines.append(warning)
     return lines + group_warnings(packages, inventory)
 
@@ -135,7 +108,12 @@ def parse_selection(text: str, rows: list[dict]) -> list[tuple[dict, str]]:
     for token in text.split():
         match = _SELECTION_RE.match(token)
         if not match:
-            raise SelectionError(f"Sélection invalide : « {token} » (exemples : 3d, 5u, 7-9d).")
+            if token.lower().endswith("u"):
+                raise SelectionError(
+                    f"« {token} » : la désinstallation n'est pas proposée par ce programme "
+                    "(utilisez d pour désactiver)."
+                )
+            raise SelectionError(f"Sélection invalide : « {token} » (exemples : 3d, 7-9d).")
         start = int(match.group(1))
         end = int(match.group(2) or match.group(1))
         action = _LETTER_TO_ACTION[match.group(3).lower()]
@@ -180,7 +158,7 @@ def apply_logged(
     operations: dict | None = None,
     state_fn=None,
 ) -> dict:
-    """Exécute UNE désactivation ou désinstallation en la journalisant avant et après.
+    """Exécute UNE désactivation en la journalisant avant et après.
 
     Moteur commun à `--clean` et `--actions`. L'intention est écrite dans le journal
     (statut « pending », avec l'état d'origine) AVANT la commande ADB : si le programme est
@@ -188,7 +166,7 @@ def apply_logged(
     Retourne l'entrée finale ; `ok` dit si l'action a réussi, `blocked` si la politique de
     protection l'a refusée.
     """
-    operations = operations or {"disable": disable_package, "uninstall": uninstall_package}
+    operations = operations or {"disable": disable_package}
     state_fn = state_fn or package_state
     entry = {"package": package, "action": action, "user_id": user_id}
     try:
@@ -254,8 +232,8 @@ def run_clean_mode(
             print_fn(f"       Note : {row['note']}")
 
     print_fn(
-        "\nSaisissez vos choix : 3d = désactiver le n°3, 5u = désinstaller le n°5 "
-        "(utilisateur courant), 7-9d = une plage. Entrée vide ou Q = quitter."
+        "\nSaisissez vos choix : 3d = désactiver le n°3, 7-9d = une plage. "
+        "Entrée vide ou Q = quitter."
     )
     answer = input_fn("Sélection : ").strip()
     if not answer or answer.lower() == "q":

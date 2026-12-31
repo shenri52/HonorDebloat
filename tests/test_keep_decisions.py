@@ -22,9 +22,8 @@ class KeepDecisionTests(unittest.TestCase):
     def test_even_an_allowlisted_package_is_blocked(self):
         for package in DECIDED:
             with self.subTest(package=package):
-                allow = {package: frozenset({"disable", "uninstall"})}
+                allow = {package: frozenset({"disable"})}
                 self.assertTrue(is_action_blocked(package, "disable", allow))
-                self.assertTrue(is_action_blocked(package, "uninstall", allow))
 
     def test_an_allowlist_file_containing_them_is_refused(self):
         for package in DECIDED:

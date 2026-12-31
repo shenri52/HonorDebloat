@@ -15,7 +15,7 @@ from .protection import ProtectionLevel, get_protection
 
 DEFAULT_PATH = Path("local_data") / "allowlist.json"
 SCHEMA_VERSION = 1
-ALLOWED_ACTIONS = frozenset({"disable", "uninstall"})
+ALLOWED_ACTIONS = frozenset({"disable"})
 _PACKAGE_RE = re.compile(r"^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*$")
 
 
@@ -50,6 +50,11 @@ def load_allowlist(path: Path | str | None = None) -> dict[str, frozenset[str]]:
         if not isinstance(actions, list) or not actions:
             raise AllowlistError(f"{package} : « actions » doit être une liste non vide.")
         unknown = set(actions) - ALLOWED_ACTIONS
+        if "uninstall" in unknown:
+            raise AllowlistError(
+                f"{package} : la désinstallation n'est pas prise en charge par ce programme. "
+                'Remplacez "uninstall" par "disable" dans votre liste d\'autorisation.'
+            )
         if unknown:
             raise AllowlistError(
                 f"{package} : action(s) inconnue(s) {sorted(unknown)} "

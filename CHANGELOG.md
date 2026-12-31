@@ -4,11 +4,14 @@ Le projet n'a pas encore de version publiée. Ce journal regroupe les évolution
 
 ## Non publié
 
+### Classement
+- Recoupement avec la base de UAD-ng (non copiée, licence GPL-3.0) : `sdksandbox`, `printspooler` et `dynsystem` passent en « À conserver » (83 packages protégés), la confiance est relevée pour 12 packages dont le rôle est corroboré, et `python -m honor_debloat.recoupement` refait la comparaison. Voir `docs/recoupement_uad-ng.md`.
+
 ### Sécurité et fiabilité
 - Une restauration lue dans une session ne peut plus remettre un package protégé à l'état « désactivé » (session falsifiée). Chaque restauration est rattachée à l'inventaire enregistré dans la session, et le contrôle de compatibilité compare aussi la version d'Android, le fabricant, l'appareil et le produit.
 - Le journal est écrit **avant** chaque action : une interruption brutale laisse une opération restaurable. Les lignes de journal tronquées ou incomplètes sont ignorées avec un avertissement.
-- `--actions` utilise le même moteur journalisé que `--clean` : toute désactivation ou désinstallation crée une session restaurable.
-- La désinstallation est limitée aux applications préinstallées dans le moteur d'action lui-même, et une réponse ADB vide n'est plus prise pour un package absent.
+- `--actions` utilise le même moteur journalisé que `--clean` : toute désactivation crée une session restaurable.
+- Une réponse ADB vide n'est plus prise pour un package absent.
 - Les messages d'erreur sont débarrassés du numéro de série avant d'être journalisés.
 - Le chemin de l'ADB utilisé est affiché au démarrage.
 
@@ -19,9 +22,9 @@ Le projet n'a pas encore de version publiée. Ce journal regroupe les évolution
 - Le script d'urgence ignore les sessions d'un autre modèle de téléphone (un dépôt par téléphone) et vérifie les codes retour d'ADB.
 - Dependabot attend 14 jours avant de proposer une nouvelle version d'une action GitHub.
 - Un test dépendait des fins de ligne de la plateforme et échouait sous Windows : corrigé.
-- Script de récupération d'urgence : `--recovery-script` génère, sans téléphone, un script PowerShell autonome qui réactive ou réinstalle les packages modifiés (jamais l'inverse), avec ADB seul.
-- Avertissements non bloquants : package non validé sur appareil, groupe de packages liés traité en partie, désinstallation (perte de données, jamais validée sur appareil réel).
-- Le classement expose la confiance, le statut « validé sur appareil » (désactivation) avec sa date, et les groupes de packages liés. Neuf packages sont validés à ce jour sur un HONOR Magic4 Lite.
+- Script de récupération d'urgence : `--recovery-script` génère, sans téléphone, un script PowerShell autonome qui rétablit les états antérieurs des packages modifiés (jamais l'inverse), avec ADB seul.
+- Avertissements non bloquants : package non validé sur appareil, groupe de packages liés traité en partie.
+- Le classement expose la confiance, le statut « validé sur appareil » (désactivation) avec sa date, et les groupes de packages liés. Dix-neuf packages sont validés à ce jour sur un HONOR Magic4 Lite.
 - Les inventaires affichent le risque issu du classement ; deux exports dans la même seconde ne s'écrasent plus.
 
 ### Projet

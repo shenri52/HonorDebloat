@@ -18,15 +18,12 @@ from honor_debloat.cleaner import (
     group_warnings,
     run_clean_mode,
     run_restore_mode,
-    uninstall_allowed_for,
-    uninstall_warning,
     unverified_warning,
 )
 from honor_debloat.actions import (
     disable_package,
     enable_package,
     package_state,
-    uninstall_package,
     restore_package,
 )
 from honor_debloat.device import inspect_device
@@ -179,16 +176,14 @@ def choose_action():
     print("\nAction souhaitée :")
     print("  1. Désactiver")
     print("  2. Réactiver")
-    print("  3. Désinstaller pour l'utilisateur courant")
-    print("  4. Restaurer un package système")
+    print("  3. Restaurer un package système")
     print("  Q. Quitter")
 
     answer = input("Choix : ").strip().lower()
     return {
         "1": "disable",
         "2": "enable",
-        "3": "uninstall",
-        "4": "restore",
+        "3": "restore",
     }.get(answer)
 
 
@@ -231,34 +226,20 @@ def run_action_mode(adb, serial, device, inventory, allowlist=None, sessions_dir
     print(f"Protection : {rule.level.value}")
     print(f"Motif : {rule.reason}")
 
-    if action in ("disable", "uninstall") and is_action_blocked(
-        package, action, allowlist
-    ):
+    if action == "disable" and is_action_blocked(package, action, allowlist):
         print(
             "\nACTION REFUSÉE : ce package est protégé ou n'a pas encore "
             "été évalué. Aucune commande de modification n'a été exécutée."
         )
         return 2
-    if action == "uninstall":
-        entry = next(
-            (e for e in inventory.get("packages", []) if e.get("package") == package), {}
-        )
-        if not uninstall_allowed_for(entry):
-            print(
-                "\nACTION REFUSÉE : seule une application préinstallée (système) peut être "
-                "désinstallée par ce programme. Une application installée par l'utilisateur "
-                "perdrait ses données sans retour possible. Utilisez plutôt la désactivation."
-            )
-            return 2
     if action in ("enable", "restore"):
         print(
             "\nOpération de récupération : elle n'est pas soumise à la politique "
             "de protection (elle ne fait que ramener le package vers son état d'origine)."
         )
 
-    if action in ("disable", "uninstall"):
-        first = uninstall_warning(package) if action == "uninstall" else unverified_warning(package)
-        warnings = [w for w in (first,) if w]
+    if action == "disable":
+        warnings = [w for w in (unverified_warning(package),) if w]
         warnings += group_warnings({package}, inventory)
         if warnings:
             print("\nAvertissements (rien n'est bloqué, mais lisez-les) :")
@@ -268,10 +249,6 @@ def run_action_mode(adb, serial, device, inventory, allowlist=None, sessions_dir
     descriptions = {
         "disable": "Désactivation pour l'utilisateur Android courant.",
         "enable": "Réactivation pour l'utilisateur Android courant.",
-        "uninstall": (
-            "Désinstallation pour l'utilisateur courant. "
-            "Le package système peut rester présent sur le téléphone."
-        ),
         "restore": (
             "Tentative de restauration d'un package existant pour "
             "l'utilisateur courant."
@@ -299,18 +276,17 @@ def run_action_mode(adb, serial, device, inventory, allowlist=None, sessions_dir
     operations = {
         "disable": disable_package,
         "enable": enable_package,
-        "uninstall": uninstall_package,
         "restore": restore_package,
     }
 
-    if action in ("disable", "uninstall"):
+    if action == "disable":
         # Même moteur et même journal que --clean : l'opération est enregistrée avant
         # d'être exécutée, donc restaurable avec --restore-session.
         session = Session.create(sessions_dir, device, inventory)
         entry = apply_logged(
             adb, serial, user_id, session, package, action,
             allowlist=allowlist,
-            operations={"disable": disable_package, "uninstall": uninstall_package},
+            operations={"disable": disable_package},
             state_fn=package_state,
         )
         if not entry["ok"]:

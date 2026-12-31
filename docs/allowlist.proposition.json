@@ -15,7 +15,7 @@
       "actions": [
         "disable"
       ],
-      "note": "Visionneuse de fichiers HTML locaux.",
+      "note": "Visionneuse de fichiers HTML locaux. Désactivé sans anomalie sur le Magic4 Lite ; UAD-ng le classe « Expert » : à vérifier si une application affiche des pages HTML locales.",
       "confidence": "haute",
       "verified_on_device": true,
       "check": "Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.",

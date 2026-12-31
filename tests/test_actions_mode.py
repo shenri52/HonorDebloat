@@ -126,53 +126,6 @@ class ActionModeSecurityTests(unittest.TestCase):
         action.assert_called_once()
         printed = " ".join(str(c.args[0]) for c in out.call_args_list if c.args)
         self.assertIn("non validé sur appareil", printed)
-
-    def _run_uninstall(self, kind):
-        self.inventory["packages"] = [{"package": "com.example.app", "kind": kind}]
-        with patch.object(main, "choose_action", return_value="uninstall"), \
-             patch.object(main, "choose_package", return_value="com.example.app"), \
-             patch.object(main, "get_protection", return_value=self.rule), \
-             patch.object(main, "is_action_blocked", return_value=False), \
-             patch("builtins.input", return_value="CONFIRMER com.example.app") as user_input, \
-             patch.object(
-                 main, "uninstall_package",
-                 return_value={"verified": True, "package": "com.example.app"},
-             ) as action:
-            result = main.run_action_mode(
-                self.adb, "serial", self.device, self.inventory,
-                sessions_dir=self.sessions,
-            )
-        return result, action, user_input
-
-    def test_uninstall_of_user_app_is_refused_before_any_prompt(self):
-        for kind in ("user", "unknown", None):
-            with self.subTest(kind=kind):
-                result, action, user_input = self._run_uninstall(kind)
-                self.assertEqual(result, 2)
-                action.assert_not_called()
-                user_input.assert_not_called()
-
-    def test_uninstall_of_system_app_still_works(self):
-        result, action, _ = self._run_uninstall("system")
-        self.assertEqual(result, 0)
-        action.assert_called_once()
-
-    def test_uninstall_of_package_missing_from_inventory_is_refused(self):
-        self.inventory["packages"] = []
-        with patch.object(main, "choose_action", return_value="uninstall"), \
-             patch.object(main, "choose_package", return_value="com.example.app"), \
-             patch.object(main, "get_protection", return_value=self.rule), \
-             patch.object(main, "is_action_blocked", return_value=False), \
-             patch("builtins.input") as user_input, \
-             patch.object(main, "uninstall_package") as action:
-            result = main.run_action_mode(
-                self.adb, "serial", self.device, self.inventory,
-                sessions_dir=self.sessions,
-            )
-        self.assertEqual(result, 2)
-        action.assert_not_called()
-        user_input.assert_not_called()
-
     def _run(self, action_name, operation, *, op_result=None, op_error=None, confirm=True):
         """Lance run_action_mode avec une opération simulée ; retourne (code, sortie)."""
         answer = "CONFIRMER com.example.app" if confirm else "non"
@@ -229,11 +182,23 @@ class ActionModeSecurityTests(unittest.TestCase):
         self.assertIn("Échec de l'action", text)
         self.assertIn("--restore-session", text)
 
-    def test_uninstall_always_warns_about_data_loss_and_missing_validation(self):
-        code, text = self._run("uninstall", "uninstall_package")
-        self.assertEqual(code, 0)
-        self.assertIn("jamais été validée sur un téléphone réel", text)
-        self.assertIn("données de l'application seront perdues", text)
+    def test_menu_does_not_offer_uninstall(self):
+        out = io.StringIO()
+        with patch("builtins.input", return_value="3"), redirect_stdout(out):
+            self.assertEqual(main.choose_action(), "restore")
+        menu = out.getvalue().lower()
+        self.assertNotIn("désinstall", menu)
+        self.assertIn("désactiver", menu)
+        for answer in ("4", "u", "uninstall"):
+            with patch("builtins.input", return_value=answer), redirect_stdout(io.StringIO()):
+                self.assertIsNone(main.choose_action())
+
+    def test_uninstall_code_is_gone_from_the_program(self):
+        import honor_debloat.actions as actions
+        import honor_debloat.cleaner as cleaner
+        self.assertFalse(hasattr(actions, "uninstall_package"))
+        self.assertFalse(hasattr(main, "uninstall_package"))
+        self.assertFalse(hasattr(cleaner, "uninstall_warning"))
 
 
 if __name__ == "__main__":

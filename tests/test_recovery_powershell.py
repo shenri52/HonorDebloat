@@ -47,7 +47,7 @@ elif args[:3] == ["shell", "pm", "install-existing"] and name in state["packages
 json.dump(state, open(path, "w"))
 '''
 PWSH = shutil.which("pwsh")
-ALLOW = {n: frozenset({"disable", "uninstall"}) for n in ("com.example.a", "com.example.b")}
+ALLOW = {n: frozenset({"disable"}) for n in ("com.example.a", "com.example.b")}
 
 
 @unittest.skipUnless(PWSH and os.name == "posix", "PowerShell (pwsh) indisponible")
@@ -63,7 +63,11 @@ class RecoveryScriptRunsUnderPowerShell(unittest.TestCase):
         inventory = make_inventory([(n, "system", True) for n in ALLOW])
         session = Session.create(root / "sessions", make_device(), inventory)
         apply_logged(fake, "S", 0, session, "com.example.a", "disable", allowlist=ALLOW)
-        apply_logged(fake, "S", 0, session, "com.example.b", "uninstall", allowlist=ALLOW)
+        # Entrée d'une ancienne version (désinstallation), toujours comprise par le script.
+        with open(session.path / "journal.jsonl", "a", encoding="utf-8") as handle:
+            handle.write(json.dumps({
+                "action": "uninstall", "package": "com.example.b", "ok": True, "user_id": 0,
+                "before": {"installed": True, "enabled": True}}) + "\n")
         self.assertEqual(run_recovery_script_mode(root / "sessions", root / "reports",
                                                   print_fn=lambda *_: None), 0)
         (self.script,) = (root / "reports").glob("*.ps1")

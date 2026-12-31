@@ -68,11 +68,19 @@ class PolicyWithAllowlistTests(unittest.TestCase):
         self.assertTrue(is_action_blocked("com.example.a", "uninstall", self.allowlist))
         self.assertTrue(is_action_blocked("com.example.b", "disable", self.allowlist))
 
+    def test_an_old_file_asking_for_uninstall_is_refused_with_a_clear_message(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "allowlist.json"
+            path.write_text(json.dumps({"schema_version": 1, "packages": {
+                "com.example.a": {"actions": ["uninstall"]}}}), encoding="utf-8")
+            with self.assertRaisesRegex(AllowlistError, "désinstallation n'est pas prise en charge"):
+                load_allowlist(path)
+
     def test_missing_action_stays_blocked(self):
         self.assertTrue(is_action_blocked("com.example.a", None, self.allowlist))
 
     def test_protected_stays_blocked_even_if_listed(self):
-        forged = {"com.android.phone": frozenset({"disable", "uninstall"})}
+        forged = {"com.android.phone": frozenset({"disable"})}
         self.assertTrue(is_action_blocked("com.android.phone", "disable", forged))
 
 

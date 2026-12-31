@@ -4,11 +4,11 @@
 
 **Nettoyer les applications préinstallées d'un HONOR Magic4 Lite, sans root.**
 
-HonorDebloat est un projet indépendant qui vise à inventorier les applications d'un téléphone HONOR, expliquer leur rôle et laisser l'utilisateur choisir celles qu'il souhaite désinstaller pour son compte Android ou simplement désactiver.
+HonorDebloat est un projet indépendant qui vise à inventorier les applications d'un téléphone HONOR, expliquer leur rôle et laisser l'utilisateur choisir celles qu'il souhaite désactiver, de façon réversible.
 
 > **Important — un dépôt par téléphone.** Conservez une copie distincte du projet HonorDebloat pour chaque téléphone administré. Les dossiers locaux `sessions/` et `reports/` contiennent des informations propres à l'appareil ; ne mélangez pas les sessions de plusieurs téléphones dans un même projet, notamment pour générer le script de récupération d'urgence (qui ignore d'ailleurs automatiquement, avec un avertissement, les sessions d'un autre modèle).
 
-> **État du projet : prototype Python expérimental.** La désactivation a été validée sur neuf packages d'un HONOR Magic4 Lite réel (liste dans `docs/classification_magic4lite.csv`, colonne `valide_appareil`) et la restauration sur un seul d'entre eux (l'Easter egg Android). Le projet comprend la détection ADB, l'inventaire en lecture seule (JSON/CSV), une politique de protection qui refuse par défaut, les actions de désactivation, de réactivation, de désinstallation pour l'utilisateur courant et de restauration, ainsi qu'un mode de nettoyage à sélection multiple avec journal de session. **Rien ne peut être désactivé ou désinstallé tant que le package n'est pas dans votre liste d'autorisation.** Le classement fourni est une analyse documentaire, pas une garantie de sûreté. **La désinstallation est implémentée et couverte par des tests simulés, mais n'a pas encore été validée sur un téléphone réel : elle reste expérimentale.**
+> **État du projet : prototype Python expérimental.** La désactivation a été validée sur de nombreux packages d'un HONOR Magic4 Lite réel (liste dans `docs/classification_magic4lite.csv`, colonne `valide_appareil`) et la restauration sur un seul d'entre eux (l'Easter egg Android). Le projet comprend la détection ADB, l'inventaire en lecture seule (JSON/CSV), une politique de protection qui refuse par défaut, les actions de désactivation, de réactivation et de restauration, ainsi qu'un mode de nettoyage à sélection multiple avec journal de session. **Rien ne peut être désactivé tant que le package n'est pas dans votre liste d'autorisation.** Le classement fourni est une analyse documentaire, pas une garantie de sûreté.
 
 ## Sommaire
 
@@ -30,25 +30,13 @@ HonorDebloat est un projet indépendant qui vise à inventorier les applications
 - Détecter les applications réellement présentes sur le téléphone.
 - Afficher leur nom, identifiant de paquet, description et niveau de risque.
 - Laisser l'utilisateur choisir les applications individuellement.
-- Proposer deux actions : désinstaller pour l'utilisateur courant ou désactiver.
+- Proposer une seule action, réversible : désactiver pour l'utilisateur courant.
 - Enregistrer les opérations et faciliter leur restauration.
 - Ne jamais modifier le téléphone pendant une simple analyse.
 
-## Les deux modes
+## Le mode d'action : la désactivation
 
-### 1. Désinstaller pour l'utilisateur courant
-
-Lorsque Android l'autorise, l'outil utilisera une commande équivalente à :
-
-~~~bash
-adb shell pm uninstall --user ID_UTILISATEUR_COURANT NOM.DU.PAQUET
-~~~
-
-Cette commande est celle que le programme exécute (via `--clean` ou `--actions`, uniquement pour les packages de votre liste d'autorisation). L'identifiant numérique est celui de l'utilisateur Android détecté sur l'appareil : il ne vaut pas toujours 0. Son effet n'a pas encore été testé sur le HONOR Magic4 Lite réel.
-
-Cette commande retire l'application pour l'utilisateur Android courant (le plus souvent l'utilisateur 0). Pour une application préinstallée, elle ne supprime généralement pas l'APK de la partition système : elle peut donc souvent être réinstallée pour l'utilisateur. Cela dépend toutefois du paquet et du firmware.
-
-### 2. Désactiver
+### Désactiver
 
 La désactivation conserve l'application sur l'appareil, mais empêche son exécution pour l'utilisateur concerné :
 
@@ -56,7 +44,7 @@ La désactivation conserve l'application sur l'appareil, mais empêche son exéc
 adb shell pm disable-user --user ID_UTILISATEUR_COURANT NOM.DU.PAQUET
 ~~~
 
-Cette commande est celle que le programme exécute (via `--clean` ou `--actions`, uniquement pour les packages de votre liste d'autorisation). L'identifiant numérique est celui de l'utilisateur Android détecté sur l'appareil : il ne vaut pas toujours 0. La désactivation a été validée sur un HONOR Magic4 Lite réel pour neuf packages ; cette validation ne garantit pas le comportement de tous les autres packages.
+Cette commande est celle que le programme exécute (via `--clean` ou `--actions`, uniquement pour les packages de votre liste d'autorisation). L'identifiant numérique est celui de l'utilisateur Android détecté sur l'appareil : il ne vaut pas toujours 0. La désactivation a été validée sur un HONOR Magic4 Lite réel pour dix-neuf packages ; cette validation ne garantit pas le comportement de tous les autres packages.
 
 Pour la réactiver, il faut cibler explicitement le même utilisateur Android :
 
@@ -66,7 +54,7 @@ adb shell pm enable --user ID_UTILISATEUR_COURANT NOM.DU.PAQUET
 
 Le programme l'exécute pour restaurer un package désactivé ; vous pouvez aussi la lancer à la main (voir « Restauration »).
 
-La désactivation sera généralement le choix à privilégier pour tester l'impact d'une application avant d'envisager de la désinstaller.
+La désactivation est réversible : elle permet de tester l'impact d'une application avant toute autre décision.
 
 Le programme vérifie le résultat de chaque commande en relisant la liste des packages. Préférez-le aux commandes manuelles, sauf en cas de secours.
 
@@ -76,10 +64,9 @@ Le programme vérifie le résultat de chaque commande en relisant la liste des p
 
 Pour éviter toute confusion, les niveaux de validation sont distingués :
 
-- **Implémenté :** inventaire ADB, protections et liste d'autorisation, désactivation, réactivation, désinstallation pour l'utilisateur courant, journalisation des sessions et restauration.
+- **Implémenté :** inventaire ADB, protections et liste d'autorisation, désactivation, réactivation, journalisation des sessions et restauration.
 - **Testé en simulation :** les tests automatisés vérifient notamment les commandes, les protections, les erreurs, les sessions et les chemins de restauration. Ces tests ne remplacent pas un essai sur téléphone.
-- **Validé sur appareil réel :** la désactivation a été vérifiée sur neuf packages du HONOR Magic4 Lite indiqué dans ce README, et la restauration sur un seul (l'Easter egg Android). Cela ne valide pas automatiquement les autres packages ni d'autres modèles ou firmwares.
-- **Expérimental, non validé sur appareil réel :** la désinstallation pour l'utilisateur courant. Elle reste disponible, mais son fonctionnement et sa restauration doivent encore être confirmés sur un appareil réel. La restauration ne récupère jamais les données supprimées de l'application.
+- **Validé sur appareil réel :** la désactivation a été vérifiée sur dix-neuf packages du HONOR Magic4 Lite indiqué dans ce README, et la restauration sur un seul (l'Easter egg Android). Cela ne valide pas automatiquement les autres packages ni d'autres modèles ou firmwares.
 
 ## Prototype actuel — Windows 10
 
@@ -117,7 +104,7 @@ python -m unittest discover -s tests -v
 
 Les tests unitaires couvrent le parsing des packages, la reconnaissance stricte du build, les garde-fous du module d'action, la politique de protection, la recherche automatique d'ADB, le catalogue de descriptions et les exports JSON/CSV. Ils ne constituent pas une validation sur appareil réel.
 
-Un module `protection.py` définit une première politique préventive pour des packages présents dans l'inventaire connu : protection stricte, protection préventive ou package non évalué. Les packages non évalués sont bloqués par défaut ; aucun package n'est déclaré sûr. Cette politique est appliquée par `actions.py` avant toute désactivation ou désinstallation : un appel direct à ces primitives est refusé (`PermissionError`) pour un package protégé ou non évalué. Seule une entrée explicite de la liste d'autorisation de l'utilisateur peut débloquer un package non évalué, action par action ; un package protégé (strict ou préventif) ne peut jamais être débloqué, même par cette liste. Les catégories restent provisoires tant que le firmware exact et les dépendances n'ont pas été validés sur appareil réel.
+Un module `protection.py` définit une première politique préventive pour des packages présents dans l'inventaire connu : protection stricte, protection préventive ou package non évalué. Les packages non évalués sont bloqués par défaut ; aucun package n'est déclaré sûr. Cette politique est appliquée par `actions.py` avant toute désactivation : un appel direct à cette primitive est refusé (`PermissionError`) pour un package protégé ou non évalué. Seule une entrée explicite de la liste d'autorisation de l'utilisateur peut débloquer un package non évalué, action par action ; un package protégé (strict ou préventif) ne peut jamais être débloqué, même par cette liste. Les catégories restent provisoires tant que le firmware exact et les dépendances n'ont pas été validés sur appareil réel.
 
 Après une désactivation, le nettoyage du cache n'est tenté que si la sortie de `adb shell pm help` annonce explicitement l'option `--cache-only`. Si cette capacité n'est pas annoncée ou ne peut pas être vérifiée, le nettoyage est ignoré.
 
@@ -127,13 +114,13 @@ Après une désactivation, le nettoyage du cache n'est tenté que si la sortie d
 
 Ces modes refusent d'agir si la compatibilité n'est pas `compatible_exact`. Un seul mode peut être choisi à la fois. Procédure pas à pas : voir « Étapes 5 à 8 — Désactiver une application » dans le guide utilisateur.
 
-1. **Autoriser.** Le classement des 156 packages système non évalués du Magic4 Lite est dans `docs/classification_magic4lite.csv` (niveau, confiance, rôle, groupe, validé sur appareil, date, vérification à faire). Il est issu d'une analyse des noms de packages et **n'est pas validé sur appareil**. Les packages classés « À conserver » (80) sont bloqués en dur et ne peuvent pas être autorisés. Pour démarrer prudemment, copiez `docs/allowlist.proposition.json` (9 packages proposés, désactivation seule) vers `local_data/allowlist.json` (dossier exclu de Git), puis ajustez à votre guise (`disable`, `uninstall`). Sans ce fichier, tout reste bloqué.
+1. **Autoriser.** Le classement des 156 packages système non évalués du Magic4 Lite est dans `docs/classification_magic4lite.csv` (niveau, confiance, rôle, groupe, validé sur appareil, date, vérification à faire). Il est issu d'une analyse des noms de packages et **n'est pas validé sur appareil**. Les packages classés « À conserver » (83) sont bloqués en dur et ne peuvent pas être autorisés. Pour démarrer prudemment, copiez `docs/allowlist.proposition.json` (9 packages proposés, désactivation seule) vers `local_data/allowlist.json` (dossier exclu de Git), puis ajustez à votre guise (seule l'action `disable` est acceptée). Sans ce fichier, tout reste bloqué.
 2. **Prévisualiser :** `python main.py --clean --dry-run` affiche la sélection et le récapitulatif sans rien modifier.
-3. **Nettoyer :** `python main.py --clean` propose uniquement les packages autorisés. Sélection multiple (`3d` désactive le n°3, `5u` le désinstalle, `7-9d` une plage), récapitulatif, puis phrase de confirmation exacte (`CONFIRMER N ACTIONS`). Les actions sont appliquées dans l'ordre et s'arrêtent à la première erreur : le programme affiche alors les packages déjà appliqués, ceux qui n'ont pas été exécutés et la commande exacte pour annuler le package en échec. L'aperçu affiche aussi des avertissements non bloquants pour les packages non validés sur appareil et pour les groupes de packages liés traités en partie. À la fin, le programme affiche pour chaque package désactivé la liste des vérifications à faire après redémarrage (colonne `verification` du CSV). La désinstallation n'est proposée que pour les applications préinstallées : une application installée par l'utilisateur ne peut pas être ramenée par ce programme.
-4. **Restaurer :** `python main.py --restore-session sessions\AAAAMMJJTHHMMSSZ` (option `--package` pour un seul package). Si le programme a été interrompu pendant une modification, l'opération annoncée au journal est restaurée comme les autres, et les lignes de journal illisibles sont ignorées avec un avertissement. Chaque package est ramené à l'état enregistré avant modification : réinstallé pour l'utilisateur, réactivé ou de nouveau désactivé. La session doit venir du même appareil (fabricant, modèle, version Android, build) et du même utilisateur Android. Les données d'une application désinstallée ne sont pas restaurées.
-5. **Action unique :** `python main.py --actions` reste disponible pour un seul package, avec les mêmes garde-fous et le même journal que `--clean` : une session restaurable est enregistrée pour toute désactivation ou désinstallation (elle refuse aussi de désinstaller une application qui n'est pas préinstallée). Réactiver n'est jamais bloqué par la politique de protection ; restaurer un package vers l'état « désactivé » l'est pour les packages protégés.
+3. **Nettoyer :** `python main.py --clean` propose uniquement les packages autorisés. Sélection multiple (`3d` désactive le n°3, `7-9d` une plage), récapitulatif, puis phrase de confirmation exacte (`CONFIRMER N ACTIONS`). Les actions sont appliquées dans l'ordre et s'arrêtent à la première erreur : le programme affiche alors les packages déjà appliqués, ceux qui n'ont pas été exécutés et la commande exacte pour annuler le package en échec. L'aperçu affiche aussi des avertissements non bloquants pour les packages non validés sur appareil et pour les groupes de packages liés traités en partie. À la fin, le programme affiche pour chaque package désactivé la liste des vérifications à faire après redémarrage (colonne `verification` du CSV).
+4. **Restaurer :** `python main.py --restore-session sessions\AAAAMMJJTHHMMSSZ` (option `--package` pour un seul package). Si le programme a été interrompu pendant une modification, l'opération annoncée au journal est restaurée comme les autres, et les lignes de journal illisibles sont ignorées avec un avertissement. Chaque package est ramené à l'état enregistré avant modification : réactivé ou de nouveau désactivé. La session doit venir du même appareil (fabricant, modèle, version Android, build) et du même utilisateur Android. Une session n'est pas une sauvegarde des données personnelles.
+5. **Action unique :** `python main.py --actions` reste disponible pour un seul package, avec les mêmes garde-fous et le même journal que `--clean` : une session restaurable est enregistrée pour toute désactivation. Réactiver n'est jamais bloqué par la politique de protection ; restaurer un package vers l'état « désactivé » l'est pour les packages protégés.
 
-**Récupération d'urgence (sans Python).** `python main.py --recovery-script` génère, **sans téléphone**, un script PowerShell autonome dans `reports\recuperation_urgence_….ps1`. D'après vos sessions, il réactive (ou réinstalle) les packages que le programme a modifiés, avec ADB seul. Il ne sait **pas** désactiver ni désinstaller, et ne touche pas un package déjà désactivé avant HonorDebloat. Essayez-le d'abord avec `powershell -ExecutionPolicy Bypass -File .\reports\recuperation_urgence_….ps1 -Simulation`, puis lancez la même commande sans `-Simulation` (téléphone branché et déverrouillé). Il décrit l'état des sessions au moment de sa création : **régénérez-le après chaque nettoyage**. Gardez-le dans un dossier à part (clé USB), jamais sur GitHub : il révèle des applications de votre téléphone.
+**Récupération d'urgence (sans Python).** `python main.py --recovery-script` génère, **sans téléphone**, un script PowerShell autonome dans `reports\recuperation_urgence_….ps1`. D'après vos sessions, il rétablit les états antérieurs enregistrés pour les packages modifiés, avec ADB seul. Il ne sait **pas** désactiver, et ne touche pas un package déjà désactivé avant HonorDebloat. Essayez-le d'abord avec `powershell -ExecutionPolicy Bypass -File .\reports\recuperation_urgence_….ps1 -Simulation`, puis lancez la même commande sans `-Simulation` (téléphone branché et déverrouillé). Il décrit l'état des sessions au moment de sa création : **régénérez-le après chaque nettoyage**. Gardez-le dans un dossier à part (clé USB), jamais sur GitHub : il révèle des applications de votre téléphone.
 
 Chaque session est enregistrée dans `sessions/` (état avant, journal de chaque opération, sans numéro de série) ; ce dossier est exclu de Git. Voir `docs/REVUE_SECURITE.md`.
 
@@ -163,8 +150,9 @@ Une couleur n'est jamais une garantie absolue. Le rôle d'un paquet peut varier 
 
 ### Confiance, validation sur appareil et groupes
 
-- **Confiance.** Chaque ligne du classement a une confiance « haute » ou « moyenne ». « Moyenne » signifie que le rôle est déduit du nom du package : à tester avec plus de prudence, et pas avant les packages à confiance haute.
-- **Validé sur appareil.** La liste à jour des packages validés, avec la date de la désactivation testée, est dans les colonnes `valide_appareil` et `date_validation` du CSV, et dans les champs `verified_on_device` et `verified_date` de `docs/allowlist.proposition.json`. Un package ne reçoit ce statut qu'après désactivation, redémarrage et vérification de la fonction concernée, idéalement après une journée d'usage normal. Ce statut ne concerne que la **désactivation** : la désinstallation n'a été validée pour aucun package, et chaque désinstallation affiche un avertissement avant la confirmation.
+- **Confiance.** Chaque ligne du classement a une confiance « haute » ou « moyenne ». « Haute » : le rôle est confirmé par un essai sur appareil ou par une source indépendante ; « moyenne » : il est déduit du nom du package, à tester avec plus de prudence. Elle porte sur le **rôle**, jamais sur l'absence de risque.
+- **Recoupement avec UAD-ng.** Le classement a été recoupé avec la base de Universal Android Debloater Next Generation (GPL-3.0, non copiée ici). Le détail, la méthode et la commande pour le refaire sont dans `docs/recoupement_uad-ng.md`.
+- **Validé sur appareil.** La liste à jour des packages validés, avec la date de la désactivation testée, est dans les colonnes `valide_appareil` et `date_validation` du CSV, et dans les champs `verified_on_device` et `verified_date` de `docs/allowlist.proposition.json`. Un package ne reçoit ce statut qu'après désactivation, redémarrage et vérification de la fonction concernée, idéalement après une journée d'usage normal. Ce statut concerne la **désactivation**.
 - **Informations d'affichage.** Dans `allowlist.proposition.json`, les champs `confidence`, `verified_on_device` et `group` documentent chaque entrée. Ils n'ont aucun effet sur les autorisations : le programme ne lit que `actions` ; les packages « À conserver » restent bloqués quoi qu'indique le fichier.
 - **Groupe Link to Windows.** `com.hihonor.linktowindowsservice`, `com.hihonor.pcassistant` et `com.microsoftsdk.crossdeviceservicebroker` forment un groupe (colonne `groupe` : `link_to_windows`). À désactiver ensemble, ou pas du tout : couper le broker Microsoft en laissant les deux autres actifs peut laisser un raccourci sans service derrière. Si vous utilisez Link to Windows, n'y touchez pas. Pour restaurer, ramenez les trois (`--package` pour chacun, ou toute la session).
 - **Diagnostic.** `com.hihonor.android.chr` (« Rapports de diagnostic », niveau modéré) est volontairement absent de la proposition : son rôle exact n'est pas testé, notamment vis-à-vis de l'historique d'appels.
@@ -238,11 +226,11 @@ Le téléphone doit apparaître avec l'état device. Si l'état est unauthorized
 4. Examiner le nom, l'identifiant du paquet et la description. Le niveau de risque reste « non évalué » tant qu'une analyse documentée n'a pas été réalisée.
 5. Exporter et conserver les rapports localement si nécessaire. Les noms de packages peuvent révéler des informations sur les applications installées : ne pas publier l'inventaire sans l'avoir vérifié.
 
-**L'analyse seule (`python main.py`) ne désinstalle, ne désactive et ne modifie rien. La classification de risque n'est pas encore validée : aucun package n'est déclaré sûr.**
+**L'analyse seule (`python main.py`) ne désactive et ne modifie rien. La classification de risque n'est pas encore validée : aucun package n'est déclaré sûr.**
 
 ### Étapes 5 à 8 — Désactiver une application
 
-La désactivation empêche une application de s'exécuter sans la supprimer : elle reste sur le téléphone, ne libère pas d'espace et peut être réactivée à tout moment. C'est la seule opération recommandée. Elle a été validée sur un HONOR Magic4 Lite réel (ANY-LX1, build 7.1.0.250(C431E65R2P3)) pour neuf packages, et la restauration pour l'un d'eux (l'Easter egg Android, appels et SMS vérifiés). La désinstallation (`u`) est implémentée et couverte par des tests simulés, mais elle n'a pas encore été validée sur un téléphone réel. Elle reste donc expérimentale et son utilisation relève de votre décision. Faites une sauvegarde préalable : la restauration réinstalle le package, mais ne récupère pas les données de l'application. **Si vous testez cette fonction sur votre appareil, merci de partager votre retour**, notamment le modèle, la version de MagicOS, le package testé et le résultat de la désinstallation et de sa restauration. Ne publiez aucun numéro de série, IMEI ou donnée personnelle.
+La désactivation empêche une application de s'exécuter sans la supprimer : elle reste sur le téléphone, ne libère pas d'espace et peut être réactivée à tout moment. C'est la seule opération proposée. Elle a été validée sur un HONOR Magic4 Lite réel (ANY-LX1, build 7.1.0.250(C431E65R2P3)) pour de nombreux packages, et la restauration pour l'un d'eux (l'Easter egg Android, appels et SMS vérifiés). Ne publiez aucun numéro de série, IMEI ou donnée personnelle dans vos retours.
 
 **Étape 5 — Vérifier la compatibilité**
 
@@ -266,16 +254,7 @@ Pour en ajouter, consultez `docs/classification_magic4lite.csv` (niveau, confian
 "com.exemple.application": { "actions": ["disable"], "note": "Pourquoi je la désactive" }
 ~~~
 
-Pour l'utilisation recommandée, conservez uniquement `["disable"]`. La proposition fournie n'autorise que la désactivation. **Pour participer aux essais expérimentaux de désinstallation**, vous pouvez autoriser explicitement cette action pour un package que vous avez examiné, en remplaçant `"disable"` par `"uninstall"` (ou en ajoutant les deux actions si vous souhaitez garder les deux possibilités). La désinstallation reste limitée aux applications préinstallées :
-
-~~~json
-"com.exemple.application": {
-  "actions": ["uninstall"],
-  "note": "Essai expérimental volontaire"
-}
-~~~
-
-Ne faites cela que si vous acceptez le risque de perte des données de l'application et après sauvegarde. La restauration peut réinstaller le package, mais ne récupère pas ses données. Les packages classés « À conserver » sont refusés au chargement du fichier. Ce classement vient d'une analyse des noms de packages et n'est pas validé sur appareil : en cas de doute, ne pas ajouter.
+Le programme n'accepte que l'action `["disable"]` dans la liste d'autorisation. Les packages classés « À conserver » sont refusés au chargement du fichier. Ce classement vient d'une analyse des noms de packages et n'est pas validé sur appareil : en cas de doute, ne pas ajouter.
 
 **Étape 7 — Désactiver**
 
@@ -326,14 +305,11 @@ adb shell am get-current-user
 # Réactiver un package désactivé
 adb shell pm enable --user 0 com.android.egg
 
-# Ramener un package retiré pour l'utilisateur
-adb shell cmd package install-existing --user 0 com.android.egg
-
 # Vérifier : liste des packages désactivés (com.android.egg ne doit plus y figurer)
 adb shell pm list packages -d --user 0
 ~~~
 
-Ces commandes n'ont pas encore été testées sur le HONOR Magic4 Lite réel. La restauration réinstalle ou réactive un package, mais ne rend pas les données d'une application désinstallée : une session n'est pas une sauvegarde complète du téléphone.
+La réactivation (`pm enable`) a été vérifiée sur le HONOR Magic4 Lite réel. Après la commande, vérifiez que le package ne figure plus dans la liste des packages désactivés.
 
 ## Dépannage
 
@@ -348,7 +324,7 @@ Ces commandes n'ont pas encore été testées sur le HONOR Magic4 Lite réel. La
 
 ## Sécurité et limites
 
-HonorDebloat utilise les interfaces ADB d'Android. Il ne contourne pas les protections du constructeur et ne garantit pas que toute application préinstallée puisse être retirée.
+HonorDebloat utilise les interfaces ADB d'Android. Il ne contourne pas les protections du constructeur et ne garantit pas que toute application préinstallée puisse être désactivée.
 
 Une opération ADB peut rendre indisponible une fonction, perturber une mise à jour ou provoquer un comportement inattendu. Même une désactivation réversible peut avoir des conséquences si le paquet est utilisé par d'autres composants.
 
@@ -370,14 +346,13 @@ Les cases ne sont cochées que pour une fonctionnalité présente et testée (te
 - [ ] Profil documenté pour HONOR Magic4 Lite (4G / 5G et variantes firmware).
 - [x] Classification des applications avec justification et niveau de risque.
 - [x] Sélection individuelle ou multiple des applications (en ligne de commande ; une interface graphique reste à étudier).
-- [x] Mode désinstallation pour l'utilisateur courant (expérimental, non validé sur appareil réel).
-- [x] Mode désactivation (validé sur appareil réel pour neuf packages).
+- [x] Mode désactivation (validé sur appareil réel pour dix-neuf packages).
 - [x] Nettoyage du cache uniquement après désactivation, si `--cache-only` est explicitement supporté par l'appareil.
 - [x] Aperçu des actions et confirmation explicite.
 - [x] Sauvegarde de l'état avant modification.
 - [x] Restauration et vérification après action.
 - [x] Journaux lisibles et guide de dépannage.
-- [ ] Tests sur appareil réel et documentation des résultats (en cours : neuf packages validés, colonne `valide_appareil` du CSV).
+- [x] Tests sur appareil réel et documentation des résultats (dix-neuf packages validés, colonne `valide_appareil` du CSV ; restauration vérifiée sur un seul package).
 
 ## Signaler un problème
 

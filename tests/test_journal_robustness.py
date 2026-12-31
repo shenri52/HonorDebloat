@@ -9,7 +9,7 @@ from honor_debloat.session import Session, redact
 from tests.fake_adb import MultiFakeAdb, make_device, make_inventory
 
 PACKAGE = "com.example.a"
-ALLOW = {PACKAGE: frozenset({"disable", "uninstall"})}
+ALLOW = {PACKAGE: frozenset({"disable"})}
 
 
 class Interrupt(BaseException):

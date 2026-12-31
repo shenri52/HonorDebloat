@@ -13,7 +13,7 @@ Petit compagnon Android local destiné à compléter l'inventaire ADB de HonorDe
 - Associe chaque libellé à son identifiant exact de package.
 - Exclut le compagnon lui-même du résultat.
 - Produit un JSON local avec `package`, `app_label`, `display_name`, les sources et `entry_type`.
-- N'exécute aucune commande de modification, ne désactive ni ne désinstalle rien.
+- N'exécute aucune commande de modification, ne désactive rien.
 - Ne demande pas l'accès Internet, aux contacts, aux fichiers privés, aux comptes ou aux identifiants de l'appareil.
 
 Le JSON ne contient que les entrées retournées par `PackageManager`. La future intégration Python devra joindre les libellés à l'inventaire ADB par égalité exacte du champ `package`. Elle ne devra jamais créer de package à partir d'un libellé, ni écraser un identifiant technique.
@@ -29,7 +29,7 @@ La permission n'est pas une autorisation d'accéder aux données internes des au
 - La permission `QUERY_ALL_PACKAGES` permet au compagnon de voir la liste de **toutes** les applications installées. Cette liste peut révéler des habitudes : banque, santé, rencontres, religion, travail.
 - Le compagnon **n'a aucun accès Internet** (le manifeste ne déclare pas la permission `INTERNET`, et un test du dépôt le vérifie) et n'envoie rien. Il écrit un fichier JSON local que vous exportez vous-même.
 - Ce fichier contient les noms de vos applications : ne le publiez jamais tel quel (issue, forum, capture d'écran).
-- N'installez que l'APK que vous avez compilé vous-même après avoir relu le code, et désinstallez-le quand vous avez fini.
+- N'installez que l'APK que vous avez compilé vous-même après avoir relu le code.
 
 ## Compilation avec Android Studio
 

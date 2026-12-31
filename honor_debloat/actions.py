@@ -19,7 +19,7 @@ def _validate_target(user_id: int | str, package: str) -> str:
 
 
 def _authorize(package: str, action: str, allowlist=None) -> None:
-    """Gate for actions that REMOVE or DISABLE something.
+    """Gate for the action that DISABLES something.
 
     Recovery operations that bring a package back (enable, restore) are deliberately
     not gated: blocking them would trap the user with a package they can no longer
@@ -38,13 +38,10 @@ def _package_set(
     user: str,
     *,
     disabled: bool = False,
-    system: bool = False,
 ) -> set[str]:
     args = ["pm", "list", "packages"]
     if disabled:
         args.append("-d")
-    if system:
-        args.append("-s")
     args.extend(["--user", user])
     output = adb.shell(serial, *args)
     packages = {
@@ -161,42 +158,6 @@ def enable_package(
 
     return {
         "action": "enable",
-        "package": package,
-        "user_id": int(user),
-        "success": True,
-        "verified": True,
-        "command_output": output,
-    }
-
-
-def uninstall_package(
-    adb: AdbClient,
-    serial: str,
-    user_id: int | str,
-    package: str,
-    *,
-    allowlist=None,
-) -> dict:
-    """Uninstall for the selected Android user only; never use global uninstall."""
-    user = _validate_target(user_id, package)
-    _authorize(package, "uninstall", allowlist)
-    _require_installed(adb, serial, user, package)
-    # Règle centrale (et non seulement dans les menus) : seule une application
-    # préinstallée peut être désinstallée, car `install-existing` ne sait pas ramener
-    # une application installée par l'utilisateur, dont les données seraient perdues.
-    if package not in _package_set(adb, serial, user, system=True):
-        raise ValueError(
-            f"{package} n'est pas une application préinstallée : "
-            "désinstallation refusée (ses données seraient perdues sans retour possible)."
-        )
-
-    output = adb.shell(serial, "pm", "uninstall", "--user", user, package)
-    remaining = _package_set(adb, serial, user)
-    if package in remaining:
-        raise AdbError(f"La désinstallation de {package} n'a pas été confirmée.")
-
-    return {
-        "action": "uninstall",
         "package": package,
         "user_id": int(user),
         "success": True,

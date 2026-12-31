@@ -26,7 +26,7 @@ class ClassificationTests(unittest.TestCase):
             for package in KEEP_REASONS:
                 with self.subTest(package=package):
                     self.assertEqual(get_protection(package).level, ProtectionLevel.PREVENTIVE)
-                    forged = {package: frozenset({"disable", "uninstall"})}
+                    forged = {package: frozenset({"disable"})}
                     self.assertTrue(is_action_blocked(package, "disable", forged))
             path = Path(tmp) / "a.json"
             path.write_text(json.dumps({"schema_version": 1, "packages": {
@@ -87,6 +87,10 @@ class ClassificationTests(unittest.TestCase):
             "com.hihonor.android.projectmenu": "2026-12-26",
             "com.hihonor.magazine": "2026-12-26",
             "com.hihonor.android.mirrorshare": "2026-12-26",
+            "com.hihonor.android.instantshare": "2026-12-27",
+            "com.hihonor.nearby": "2026-12-27",
+            "com.hihonor.airlink": "2026-12-29",
+            "com.hihonor.iconnect": "2026-12-29",
         })
         for package in VERIFIED_ON_DEVICE:
             with self.subTest(package=package):

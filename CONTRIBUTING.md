@@ -19,7 +19,7 @@ Aucun téléphone, aucun ADB ni aucune bibliothèque tierce n'est nécessaire : 
 ## Règles à respecter
 
 1. **Un test accompagne chaque changement de comportement**, surtout pour les protections, le journal et la restauration.
-2. **Aucune protection ne s'affaiblit** : la liste « À conserver » reste bloquée, la désinstallation reste limitée aux applications préinstallées, rien ne s'exécute sans liste d'autorisation ni confirmation.
+2. **Aucune protection ne s'affaiblit** : la liste « À conserver » reste bloquée, les actions se limitent à la désactivation réversible, rien ne s'exécute sans liste d'autorisation ni confirmation.
 3. **Bibliothèque standard uniquement** (Python 3.10 ou plus).
 4. **`classification.py` est la source de vérité** du classement. Après l'avoir modifié, régénérez les fichiers fournis puis lancez les tests :
 
@@ -29,8 +29,9 @@ Aucun téléphone, aucun ADB ni aucune bibliothèque tierce n'est nécessaire : 
 
 5. **Un package n'est « validé sur appareil » qu'après un vrai essai** (désactivation, redémarrage, vérification de la fonction concernée). Ajoutez-le dans `VERIFIED_ON_DEVICE` avec la date de l'essai. Pour proposer une validation, utilisez le formulaire « Valider un package sur mon appareil » plutôt qu'une modification directe.
 6. **Le rôle d'un package déduit de son nom n'est pas une preuve.** Indiquez la source ou l'essai qui justifie un changement de niveau de risque.
-7. Pour un package non protégé, ajoutez sa consigne dans `VERIFICATIONS` (que vérifier après la désactivation) ; à défaut, la consigne générale s'applique.
-8. Les actions GitHub des workflows sont **fixées par SHA de commit** (Dependabot propose les mises à jour).
+7. Pour croiser le classement avec UAD-ng : `python -m honor_debloat.recoupement --uad CHEMIN` (la base de UAD-ng est sous GPL-3.0 : ne la copiez pas dans ce dépôt).
+8. Pour un package non protégé, ajoutez sa consigne dans `VERIFICATIONS` (que vérifier après la désactivation) ; à défaut, la consigne générale s'applique.
+9. Les actions GitHub des workflows sont **fixées par SHA de commit** (Dependabot propose les mises à jour).
 
 ## Proposer une modification
 
