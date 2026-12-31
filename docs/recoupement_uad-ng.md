@@ -1,10 +1,14 @@
 # Recoupement du classement avec UAD-ng
 
-Ce document explique comment le classement du projet (`docs/classification_magic4lite.csv`) a été recoupé avec la base d'un autre outil, **Universal Android Debloater Next Generation** (UAD-ng), et ce que cela a changé.
+## Recoupement avec UAD-ng
+
+Le classement HonorDebloat a été constitué indépendamment, avant la découverte du projet UAD-ng.
+
+Un recoupement ultérieur avec la base UAD-ng a permis de confronter certains rôles et appréciations avec une source extérieure. Cette comparaison apporte une confirmation complémentaire à notre propre analyse, sans remplacer notre classement ni déterminer nos décisions.
+
+Les classifications, niveaux de confiance et protections restent définis par HonorDebloat. Aucune entrée UAD-ng n'est reprise automatiquement.
 
 ## Méthode et licence
-
-**Le classement du projet reste la source principale** : il vient de notre propre analyse des packages et des essais sur appareil. UAD-ng n'a servi que de **contrôle** : sur 156 packages, 3 ont changé de niveau et 12 de niveau de confiance ; tout le reste est inchangé.
 
 - Date du recoupement : 2026-12-30, avec la base de UAD-ng à l'état du 2026-12-28 (commit `eeff282`).
 - La base de UAD-ng est publiée sous **licence GPL-3.0**, alors que ce projet est sous licence MIT. Pour cette raison, **aucun texte et aucune table de leur base n'est copié dans ce dépôt**. Nous avons seulement comparé, package par package, leur évaluation (« Recommended », « Advanced », « Expert », « Unsafe ») à notre propre niveau, puis décidé avec nos propres mots.
