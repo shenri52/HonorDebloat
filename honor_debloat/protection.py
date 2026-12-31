@@ -83,8 +83,6 @@ _STRICT_REASONS = {
 
 _PREVENTIVE_REASONS = {
     "androidhnext": "Composant système HONOR/Android dont le rôle exact n'est pas isolé.",
-    "com.hihonor.android.launcher": "Lanceur et écran d'accueil HONOR.",
-    "com.hihonor.camera": "Application et fonctions appareil photo.",
     "com.hihonor.dsdscardmanager": "Gestion double SIM.",
     "com.hihonor.ddmp": "Composant HONOR associé à des services système et téléphoniques.",
     "com.hihonor.phoneservice": "Services HONOR liés au téléphone.",
@@ -98,9 +96,6 @@ _PREVENTIVE_REASONS = {
     "com.hihonor.fido.uafclient": "Client d'authentification FIDO UAF.",
     "com.hihonor.hnasm": "Composant associé à FIDO UAF ASM.",
     "com.hihonor.coauthservice": "Authentification coopérative.",
-    "com.hihonor.powergenie": "Gestion de l'énergie et des applications.",
-    "com.hihonor.systemserver": "Composant système HONOR, rôle précis non isolé.",
-    "com.hihonor.systemmanager": "Gestionnaire système HONOR.",
     "com.hihonor.permissioncontroller.overlay": "Overlay HONOR du contrôleur de permissions.",
     "com.hihonor.bluetooth": "Composant HONOR associé à des fonctions Bluetooth.",
     "com.hihonor.iaware": "Service HONOR iAware, dépendances exactes non établies.",
