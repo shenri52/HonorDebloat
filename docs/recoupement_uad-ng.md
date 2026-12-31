@@ -18,7 +18,7 @@ python -m honor_debloat.recoupement --uad C:\chemin\vers\uad_lists.json
 
 ## Couverture
 
-142 des 156 packages du classement se retrouvent dans la base de UAD-ng (14 absents : des surcouches de ressources et quelques services HONOR). Aucune dépendance (« needed by ») ne contredit notre classement : aucun package que nous jugeons retirable n'est nécessaire à un package que nous protégeons.
+142 des 156 packages du classement se retrouvent dans la base de UAD-ng (14 absents : des surcouches de ressources et quelques services HONOR). Aucune dépendance (« needed by ») ne contredit notre classement : aucun package que nous envisageons de désactiver n'est nécessaire à un package que nous protégeons.
 
 Notre niveau (lignes) × évaluation de UAD-ng (colonnes), **avant** les décisions ci-dessous :
 
@@ -42,9 +42,9 @@ Notre niveau (lignes) × évaluation de UAD-ng (colonnes), **avant** les décisi
 
 **Confiance relevée de « moyenne » à « haute »** pour 12 packages dont le rôle est confirmé par une source indépendante (la confiance porte sur le **rôle**, jamais sur l'absence de risque) : `com.google.android.adservices.api`, `com.google.mainline.adservices`, `com.google.android.federatedcompute`, `com.google.android.ondevicepersonalization.services`, `com.google.android.as.oss`, `com.google.android.as`, `com.google.android.gms.location.history`, `com.hihonor.hnpanpayservice`, `com.hihonor.android.FloatTasks`, `com.hihonor.numberidentity`, `com.swiftkey.swiftkeyconfigurator`, `com.hihonor.autoinstallapkfrommcc`.
 
-## Packages conservés chez nous, que UAD-ng juge retirables
+## 15 packages conservés malgré l'évaluation de UAD-ng favorable à leur désactivation
 
-Rien n'a été changé automatiquement : un avis de liste ne suffit pas pour retirer une protection. Ces 15 packages sont à **examiner un par un** si vous souhaitez en désactiver :
+Aucune protection n'a été modifiée automatiquement : l'évaluation d'une liste ne suffit pas à justifier une désactivation. Ces 15 packages restent conservés dans notre classement ; chacun doit être **examiné individuellement** avant toute éventuelle désactivation :
 
 | Package | Pourquoi nous le conservons pour l'instant |
 | --- | --- |
