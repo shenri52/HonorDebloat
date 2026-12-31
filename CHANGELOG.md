@@ -4,6 +4,9 @@ Le projet n'a pas encore de version publiée. Ce journal regroupe les évolution
 
 ## Non publié
 
+### Classement
+- Recoupement avec la base de UAD-ng (non copiée, licence GPL-3.0) : `sdksandbox`, `printspooler` et `dynsystem` passent en « À conserver » (83 packages protégés), la confiance est relevée pour 12 rôles corroborés, et `python -m honor_debloat.recoupement` refait la comparaison. Voir `docs/recoupement_uad-ng.md`.
+
 ### Retrait
 - **La désinstallation est retirée du programme** (menus, sélection `u`, action `uninstall`) : elle n'avait jamais été validée sur un téléphone réel. Seule la désactivation, réversible, est proposée ; une liste d'autorisation contenant `uninstall` est refusée avec un message explicite.
 

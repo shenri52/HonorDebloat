@@ -2,7 +2,7 @@
 L;Risque faible;haute;com.android.bookmarkprovider;Fournisseur de favoris (déjà désactivé).;;non;;Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.
 L;Risque faible;haute;com.android.dreams.phototable;Économiseur d'écran photo (déjà désactivé).;;non;;Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.
 L;Risque faible;haute;com.android.egg;Easter egg Android.;;oui;2026-12-19;Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.
-L;Risque faible;haute;com.android.htmlviewer;Visionneuse de fichiers HTML locaux.;;oui;2026-12-20;Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.
+L;Risque faible;haute;com.android.htmlviewer;"Visionneuse de fichiers HTML locaux. Désactivé sans anomalie sur le Magic4 Lite ; UAD-ng le classe « Expert » : à vérifier si une application affiche des pages HTML locales.";;oui;2026-12-20;Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.
 L;Risque faible;haute;com.android.wallpaper.livepicker;Fonds d'écran animés (déjà désactivé).;;non;;Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.
 L;Risque faible;moyenne;com.google.android.feedback;Envoi de retours à Google.;;oui;2026-12-23;Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.
 L;Risque faible;haute;com.google.android.printservice.recommendation;Recommandations de services d'impression.;;oui;2026-12-21;Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.
@@ -31,26 +31,23 @@ O;Application optionnelle;moyenne;com.hihonor.gameassistant;Assistant de jeu.;;n
 O;Application optionnelle;haute;com.hihonor.screenrecorder;Enregistreur d'écran.;;non;;Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.
 O;Application optionnelle;moyenne;com.hihonor.videoeditor;Éditeur vidéo (déjà désactivé).;;non;;Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.
 M;Risque modéré;moyenne;com.android.apps.tag;Lecture des étiquettes NFC.;;non;;Si vous utilisez le NFC : approchez une étiquette, et testez un paiement sans contact.
-M;Risque modéré;moyenne;com.android.dynsystem;Mises à jour système dynamiques.;;non;;Ouvrez l'écran de mise à jour du système : il doit s'afficher normalement.
-M;Risque modéré;moyenne;com.android.printspooler;Gestion de l'impression.;;non;;À ne pas désactiver : il sert à « Enregistrer au format PDF ».
-M;Risque modéré;moyenne;com.google.android.adservices.api;Publicité personnalisée (module Google).;;non;;Rien de visible attendu : vérifiez que le Play Store et Chrome fonctionnent.
+M;Risque modéré;haute;com.google.android.adservices.api;Publicité personnalisée (module Google).;;non;;Rien de visible attendu : vérifiez que le Play Store et Chrome fonctionnent.
 M;Risque modéré;moyenne;com.google.android.apps.restore;Transfert de données (déjà désactivé).;;non;;Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.
-M;Risque modéré;moyenne;com.google.android.as;Android System Intelligence (suggestions, réponses intelligentes).;;non;;"Copiez un texte et vérifiez les suggestions ; testez les réponses suggérées dans les notifications."
-M;Risque modéré;moyenne;com.google.android.as.oss;Private Compute Services.;;non;;Testez les réponses suggérées dans les notifications.
-M;Risque modéré;moyenne;com.google.android.federatedcompute;Apprentissage fédéré Google.;;non;;Rien de visible attendu : vérifiez le Play Store.
-M;Risque modéré;moyenne;com.google.android.gms.location.history;Historique des positions (Chronologie).;;non;;Ouvrez Google Maps : la position actuelle s'affiche correctement.
+M;Risque modéré;haute;com.google.android.as;Android System Intelligence (suggestions, réponses intelligentes).;;non;;"Copiez un texte et vérifiez les suggestions ; testez les réponses suggérées dans les notifications."
+M;Risque modéré;haute;com.google.android.as.oss;Private Compute Services.;;non;;Testez les réponses suggérées dans les notifications.
+M;Risque modéré;haute;com.google.android.federatedcompute;Apprentissage fédéré Google.;;non;;Rien de visible attendu : vérifiez le Play Store.
+M;Risque modéré;haute;com.google.android.gms.location.history;Historique des positions (Chronologie).;;non;;Ouvrez Google Maps : la position actuelle s'affiche correctement.
 M;Risque modéré;moyenne;com.google.android.gms.supervision;Contrôle parental (déjà désactivé).;;non;;Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.
 M;Risque modéré;haute;com.google.android.googlequicksearchbox;Application Google : recherche, Assistant, Discover.;;non;;Testez le widget de recherche Google, « OK Google » et la dictée vocale du clavier.
-M;Risque modéré;moyenne;com.google.android.ondevicepersonalization.services;Personnalisation sur l'appareil.;;non;;Rien de visible attendu : vérifiez le Play Store.
-M;Risque modéré;moyenne;com.google.android.sdksandbox;Environnement d'exécution des SDK publicitaires.;;non;;Rien de visible attendu : vérifiez que le Play Store et Chrome fonctionnent.
+M;Risque modéré;haute;com.google.android.ondevicepersonalization.services;Personnalisation sur l'appareil.;;non;;Rien de visible attendu : vérifiez le Play Store.
 M;Risque modéré;moyenne;com.google.android.syncadapters.calendar;Synchronisation Google Agenda (déjà désactivé).;;non;;Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.
 M;Risque modéré;moyenne;com.google.android.tts;Synthèse vocale Google (Maps, lecteur d'écran).;;non;;À ne pas désactiver si vous utilisez la navigation vocale de Maps ou TalkBack.
-M;Risque modéré;moyenne;com.google.mainline.adservices;Module publicitaire Google.;;non;;Rien de visible attendu : vérifiez que le Play Store et Chrome fonctionnent.
+M;Risque modéré;haute;com.google.mainline.adservices;Module publicitaire Google.;;non;;Rien de visible attendu : vérifiez que le Play Store et Chrome fonctionnent.
 M;Risque modéré;moyenne;com.google.mainline.telemetry;Télémétrie des modules Google.;;non;;Déconseillé pour l'instant : aucun essai prévu.
 M;Risque modéré;moyenne;com.hihonor.HnMultiScreenShot;Capture d'écran multi-fenêtres.;;non;;Faites une capture d'écran normale, puis une capture défilante.
 M;Risque modéré;moyenne;com.hihonor.aipluginengine;Moteur de plugins d'intelligence artificielle.;;non;;Testez les fonctions d'intelligence artificielle de la galerie et de l'appareil photo.
 M;Risque modéré;moyenne;com.hihonor.airlink;Partage AirLink.;;non;;Rien de visible attendu : vérifiez le partage Bluetooth et le Wi-Fi.
-M;Risque modéré;moyenne;com.hihonor.android.FloatTasks;Tâches flottantes.;;non;;Ouvrez une application en fenêtre flottante, puis l'aperçu des applications récentes : le multitâche normal fonctionne.
+M;Risque modéré;haute;com.hihonor.android.FloatTasks;Tâches flottantes.;;non;;Ouvrez une application en fenêtre flottante, puis l'aperçu des applications récentes : le multitâche normal fonctionne.
 M;Risque modéré;moyenne;com.hihonor.android.chr;Rapports de diagnostic.;;non;;Déconseillé pour l'instant. Si testé : appels entrants et sortants, SMS, historique des appels.
 M;Risque modéré;moyenne;com.hihonor.android.instantshare;Partage rapide entre appareils.;;oui;2026-12-27;Partagez une photo avec le menu Partager : Bluetooth et vos applications de messagerie sont proposés.
 M;Risque modéré;moyenne;com.hihonor.android.mirrorshare;Duplication d'écran.;;oui;2026-12-26;"Ouvrez les réglages d'affichage : la duplication d'écran peut disparaître ; l'écran, le Wi-Fi et le Bluetooth fonctionnent."
@@ -59,21 +56,21 @@ M;Risque modéré;moyenne;com.hihonor.android.thememanager;Thèmes (déjà désa
 M;Risque modéré;moyenne;com.hihonor.android.upgradeguide;"Guide affiché après une mise à jour. Constaté sur l'appareil (2026-12-23) : sa désactivation coupe les mises à jour par Wi-Fi ; à ne désactiver que si vous ne recevez plus de mises à jour.";;non;;Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.
 M;Risque modéré;moyenne;com.hihonor.assistant;Assistant HONOR (déjà désactivé).;;non;;Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.
 M;Risque modéré;moyenne;com.hihonor.audioaccessorymanager;Accessoires audio.;;non;;Connectez des écouteurs Bluetooth : musique, volume et appels doivent fonctionner.
-M;Risque modéré;moyenne;com.hihonor.autoinstallapkfrommcc;Installation automatique d'applications selon l'opérateur.;;non;;Après redémarrage, aucune application d'opérateur ne doit s'installer toute seule.
+M;Risque modéré;haute;com.hihonor.autoinstallapkfrommcc;Installation automatique d'applications selon l'opérateur.;;non;;Après redémarrage, aucune application d'opérateur ne doit s'installer toute seule.
 M;Risque modéré;moyenne;com.hihonor.brain;Suggestions intelligentes.;;non;;Testez la recherche du téléphone et les suggestions d'applications.
 M;Risque modéré;moyenne;com.hihonor.browserhomepage;Page d'accueil du navigateur HONOR.;;oui;2026-12-25;"Ouvrez le navigateur HONOR puis un autre navigateur : les pages web s'ouvrent ; un lien touché dans une application s'ouvre encore."
 M;Risque modéré;moyenne;com.hihonor.contacts;Contacts HONOR (déjà désactivé).;;non;;Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.
 M;Risque modéré;haute;com.hihonor.deskclock;Horloge et alarmes : essentielle sauf autre application d'alarme.;;non;;À ne pas désactiver : il sert aux alarmes (risque de réveil manqué).
 M;Risque modéré;moyenne;com.hihonor.game.kitserver;Services de jeu.;;oui;2026-12-25;Lancez un jeu installé (ou, sans jeu, le Play Store) : démarrage normal, sans message d'erreur.
 M;Risque modéré;moyenne;com.hihonor.hndockbar;Barre latérale.;;non;;"Faites glisser depuis le bord de l'écran : la barre latérale ne s'ouvre plus ; la navigation du téléphone reste normale."
-M;Risque modéré;moyenne;com.hihonor.hnpanpayservice;Service de paiement HONOR.;;non;;Ouvrez l'application de portefeuille ou de paiement si vous en avez une.
+M;Risque modéré;haute;com.hihonor.hnpanpayservice;Service de paiement HONOR.;;non;;Ouvrez l'application de portefeuille ou de paiement si vous en avez une.
 M;Risque modéré;moyenne;com.hihonor.iconnect;Connexion entre appareils.;;non;;Rien de visible attendu : branchez le téléphone à un PC en USB, le transfert de fichiers doit fonctionner.
 M;Risque modéré;moyenne;com.hihonor.koBackup;Sauvegarde HONOR.;;non;;Ouvrez les réglages de sauvegarde : l'écran s'affiche. À éviter si vous comptez restaurer une sauvegarde HONOR.
 M;Risque modéré;moyenne;com.hihonor.magazine;Magazine de l'écran de verrouillage.;;oui;2026-12-26;Allumez l'écran puis déverrouillez-le (code ou empreinte) : l'écran de verrouillage affiche l'heure et les notifications.
 M;Risque modéré;moyenne;com.hihonor.mediamaterial;Ressources de montage vidéo.;;oui;2026-12-26;"Galerie : ouvrez l'éditeur vidéo (moins de modèles possible, mais sans plantage) ; lisez une vidéo et prenez une photo."
 M;Risque modéré;moyenne;com.hihonor.nearby;Appareils à proximité.;;oui;2026-12-27;Partagez une photo avec le menu Partager : Bluetooth et vos applications de messagerie sont proposés.
-M;Risque modéré;moyenne;com.hihonor.numberidentity;Identification des numéros appelants.;;non;;"Appelez-vous depuis un autre téléphone : l'écran d'appel entrant s'affiche ; testez aussi un appel sortant."
-M;Risque modéré;moyenne;com.swiftkey.swiftkeyconfigurator;Configuration du clavier SwiftKey.;;non;;Écrivez un message dans une application : le clavier s'affiche et fonctionne.
+M;Risque modéré;haute;com.hihonor.numberidentity;Identification des numéros appelants.;;non;;"Appelez-vous depuis un autre téléphone : l'écran d'appel entrant s'affiche ; testez aussi un appel sortant."
+M;Risque modéré;haute;com.swiftkey.swiftkeyconfigurator;Configuration du clavier SwiftKey.;;non;;Écrivez un message dans une application : le clavier s'affiche et fonctionne.
 M;Risque modéré;haute;com.touchtype.swiftkey;Clavier SwiftKey : ne pas désactiver s'il est votre clavier.;;non;;"Vérifiez d'abord que ce n'est pas votre clavier par défaut ; écrivez ensuite un message."
 K;À conserver;haute;com.android.backupconfirm;Confirmation des sauvegardes système.;;non;;
 K;À conserver;haute;com.android.calllogbackup;Sauvegarde du journal d'appels.;;non;;
@@ -81,6 +78,7 @@ K;À conserver;haute;com.android.cellbroadcastreceiver.overlay;Overlay des alert
 K;À conserver;haute;com.android.companiondevicemanager;Appairage des appareils associés.;;non;;
 K;À conserver;haute;com.android.cts.ctsshim;Composant de compatibilité Android.;;non;;
 K;À conserver;haute;com.android.cts.priv.ctsshim;Composant de compatibilité Android.;;non;;
+K;À conserver;moyenne;com.android.dynsystem;Mises à jour système dynamiques (usage de développeur) : aucun gain à le désactiver, et UAD-ng le classe « Expert ».;;non;;
 K;À conserver;haute;com.android.fingerprintres.overlay;Overlay de ressources système.;;non;;
 K;À conserver;haute;com.android.frameworkres.overlay;Overlay de ressources système.;;non;;
 K;À conserver;haute;com.android.frameworkreshnext.overlay;Overlay de ressources système.;;non;;
@@ -91,6 +89,7 @@ K;À conserver;haute;com.android.localtransport;Transport de sauvegarde local.;;
 K;À conserver;moyenne;com.android.managedprovisioning;Provisionnement des profils professionnels.;;non;;
 K;À conserver;haute;com.android.mtp;Transfert de fichiers USB (MTP).;;non;;
 K;À conserver;haute;com.android.pacprocessor;Traitement des scripts proxy.;;non;;
+K;À conserver;haute;com.android.printspooler;Gestion de l'impression, y compris « Enregistrer au format PDF » : à conserver. UAD-ng le classe « Expert ».;;non;;
 K;À conserver;haute;com.android.providers.blockednumber;Numéros bloqués.;;non;;
 K;À conserver;haute;com.android.providers.calendar;Données de l'agenda.;;non;;
 K;À conserver;haute;com.android.providers.contacts;Données des contacts.;;non;;
@@ -131,6 +130,7 @@ K;À conserver;moyenne;com.google.android.partnersetup;Configuration partenaire 
 K;À conserver;haute;com.google.android.photopicker;Sélecteur de photos système.;;non;;
 K;À conserver;haute;com.google.android.providers.media.module;Bibliothèque multimédia du système.;;non;;
 K;À conserver;haute;com.google.android.safetycenter.resources;Ressources du centre de sécurité.;;non;;
+K;À conserver;moyenne;com.google.android.sdksandbox;Environnement d'exécution des SDK publicitaires (Privacy Sandbox) : aucun gain à le désactiver, et UAD-ng le classe « Unsafe ».;;non;;
 K;À conserver;moyenne;com.hihonor.android.magicx.media.audioengine;Moteur audio.;;non;;
 K;À conserver;moyenne;com.hihonor.assetsync;Synchronisation de ressources système.;;non;;
 K;À conserver;moyenne;com.hihonor.awareness;Détection du contexte d'utilisation.;;non;;
