@@ -47,7 +47,7 @@ M;Risque modéré;moyenne;com.google.mainline.telemetry;Télémétrie des module
 M;Risque modéré;moyenne;com.hihonor.HnMultiScreenShot;Capture d'écran multi-fenêtres.;;non;;Faites une capture d'écran normale, puis une capture défilante.
 M;Risque modéré;moyenne;com.hihonor.aipluginengine;Moteur de plugins d'intelligence artificielle.;;non;;Testez les fonctions d'intelligence artificielle de la galerie et de l'appareil photo.
 M;Risque modéré;moyenne;com.hihonor.airlink;Partage AirLink.;;oui;2026-12-29;Rien de visible attendu : vérifiez le partage Bluetooth et le Wi-Fi.
-M;Risque modéré;haute;com.hihonor.android.FloatTasks;Tâches flottantes.;;non;;Ouvrez une application en fenêtre flottante, puis l'aperçu des applications récentes : le multitâche normal fonctionne.
+M;Risque modéré;haute;com.hihonor.android.FloatTasks;Tâches flottantes et bulle de navigation (NaviDot).;;non;;Si vous utilisiez la bulle de navigation (NaviDot), elle disparaît : vérifiez que votre navigation système (gestes ou boutons) fonctionne, puis ouvrez l'aperçu des applications récentes.
 M;Risque modéré;moyenne;com.hihonor.android.chr;Rapports de diagnostic.;;non;;Déconseillé pour l'instant. Si testé : appels entrants et sortants, SMS, historique des appels.
 M;Risque modéré;moyenne;com.hihonor.android.instantshare;Partage rapide entre appareils.;;oui;2026-12-27;Partagez une photo avec le menu Partager : Bluetooth et vos applications de messagerie sont proposés.
 M;Risque modéré;moyenne;com.hihonor.android.mirrorshare;Duplication d'écran.;;oui;2026-12-26;"Ouvrez les réglages d'affichage : la duplication d'écran peut disparaître ; l'écran, le Wi-Fi et le Bluetooth fonctionnent."
@@ -62,10 +62,10 @@ M;Risque modéré;moyenne;com.hihonor.browserhomepage;Page d'accueil du navigate
 M;Risque modéré;moyenne;com.hihonor.contacts;Contacts HONOR (déjà désactivé).;;non;;Redémarrez, puis vérifiez les appels, les SMS, le Wi-Fi, le Bluetooth, les notifications et l'appareil photo.
 M;Risque modéré;haute;com.hihonor.deskclock;Horloge et alarmes : essentielle sauf autre application d'alarme.;;non;;À ne pas désactiver : il sert aux alarmes (risque de réveil manqué).
 M;Risque modéré;moyenne;com.hihonor.game.kitserver;Services de jeu.;;oui;2026-12-25;Lancez un jeu installé (ou, sans jeu, le Play Store) : démarrage normal, sans message d'erreur.
-M;Risque modéré;moyenne;com.hihonor.hndockbar;Barre latérale.;;non;;"Faites glisser depuis le bord de l'écran : la barre latérale ne s'ouvre plus ; la navigation du téléphone reste normale."
+M;Risque modéré;moyenne;com.hihonor.hndockbar;Barre latérale HONOR (dock multi-fenêtres).;;non;;"Faites glisser depuis le bord de l'écran : la barre latérale ne s'ouvre plus ; la navigation du téléphone reste normale."
 M;Risque modéré;haute;com.hihonor.hnpanpayservice;Service de paiement HONOR.;;non;;Ouvrez l'application de portefeuille ou de paiement si vous en avez une.
 M;Risque modéré;moyenne;com.hihonor.iconnect;Connexion entre appareils.;;oui;2026-12-29;Rien de visible attendu : branchez le téléphone à un PC en USB, le transfert de fichiers doit fonctionner.
-M;Risque modéré;moyenne;com.hihonor.koBackup;Sauvegarde HONOR.;;non;;Ouvrez les réglages de sauvegarde : l'écran s'affiche. À éviter si vous comptez restaurer une sauvegarde HONOR.
+M;Risque modéré;moyenne;com.hihonor.koBackup;Sauvegarde HONOR : sa désactivation empêche de créer et de restaurer une sauvegarde HONOR.;;non;;Ouvrez les réglages de sauvegarde : l'écran s'affiche. Vous ne pourrez plus créer ni restaurer de sauvegarde HONOR : copiez vos données importantes avant (Google ou PC).
 M;Risque modéré;moyenne;com.hihonor.magazine;Magazine de l'écran de verrouillage.;;oui;2026-12-26;Allumez l'écran puis déverrouillez-le (code ou empreinte) : l'écran de verrouillage affiche l'heure et les notifications.
 M;Risque modéré;moyenne;com.hihonor.mediamaterial;Ressources de montage vidéo.;;oui;2026-12-26;"Galerie : ouvrez l'éditeur vidéo (moins de modèles possible, mais sans plantage) ; lisez une vidéo et prenez une photo."
 M;Risque modéré;moyenne;com.hihonor.nearby;Appareils à proximité.;;oui;2026-12-27;Partagez une photo avec le menu Partager : Bluetooth et vos applications de messagerie sont proposés.
