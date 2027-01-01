@@ -245,6 +245,9 @@ VERIFIED_ON_DEVICE = {
     "com.hihonor.nearby": "2026-12-27",
     "com.hihonor.airlink": "2026-12-29",
     "com.hihonor.iconnect": "2026-12-29",
+    "com.hihonor.koBackup": "2026-12-31",
+    "com.hihonor.autoinstallapkfrommcc": "2027-01-01",
+    "com.hihonor.hndockbar": "2027-01-01",
 }
 
 # Paquets qui travaillent ensemble : à désactiver (et à restaurer) en bloc.
