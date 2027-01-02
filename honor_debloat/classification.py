@@ -74,7 +74,9 @@ _ROWS = [
     ("com.android.wallpaperbackup", KEEP, H, "Sauvegarde des fonds d'écran."),
     ("com.android.wallpapercropper", KEEP, H, "Recadrage des fonds d'écran."),
     # --- Google ---------------------------------------------------------------
-    ("com.google.android.adservices.api", MODERATE, H, "Publicité personnalisée (module Google)."),
+    ("com.google.android.adservices.api", MODERATE, H,
+     "Module AdServices (Privacy Sandbox, introduit avec Android 13) : API publicitaires, "
+     "composants inactifs par défaut d'après UAD-ng."),
     ("com.google.android.apps.accessibility.voiceaccess", OPTIONAL, H, "Voice Access (déjà désactivé)."),
     ("com.google.android.apps.docs", OPTIONAL, H, "Google Drive."),
     ("com.google.android.apps.maps", OPTIONAL, H, "Google Maps."),
@@ -99,7 +101,9 @@ _ROWS = [
     ("com.google.android.gm", OPTIONAL, H, "Gmail."),
     ("com.google.android.gms.location.history", MODERATE, H, "Historique des positions (Chronologie)."),
     ("com.google.android.gms.supervision", MODERATE, MID, "Contrôle parental (déjà désactivé)."),
-    ("com.google.android.googlequicksearchbox", MODERATE, H, "Application Google : recherche, Assistant, Discover."),
+    ("com.google.android.googlequicksearchbox", MODERATE, H,
+     "Application Google : moteur de « OK Google », de Google Lens, du fil Discover et de la "
+     "recherche ; la désactiver coupe ces fonctions (UAD-ng : Advanced)."),
     ("com.google.android.ims", KEEP, MID, "Services IMS : VoLTE et appels Wi-Fi (déjà désactivé)."),
     ("com.google.android.marvin.talkback", OPTIONAL, H, "TalkBack, lecteur d'écran (déjà désactivé)."),
     ("com.google.android.modulemetadata", KEEP, H, "Métadonnées des modules système."),
@@ -170,7 +174,9 @@ _ROWS = [
     ("com.hihonor.gameassistant", OPTIONAL, MID, "Assistant de jeu."),
     ("com.hihonor.hndockbar", MODERATE, MID, "Barre latérale HONOR (dock multi-fenêtres)."),
     ("com.hihonor.hnmediagraph", KEEP, MID, "Pipeline multimédia."),
-    ("com.hihonor.hnpanpayservice", MODERATE, H, "Service de paiement HONOR."),
+    ("com.hihonor.hnpanpayservice", MODERATE, MID,
+     "Service lié au paiement HONOR : rôle exact non documenté publiquement ; "
+     "UAD-ng le juge retirable sans risque."),
     ("com.hihonor.hnstartupguide", KEEP, MID,
      "Guide de démarrage (assistant de configuration) : exécuté au premier démarrage, après une "
      "réinitialisation d'usine et après une mise à jour ; le désactiver risque de bloquer la "
@@ -287,10 +293,10 @@ VERIFICATIONS = {
     "com.hihonor.audioaccessorymanager": "Connectez des écouteurs Bluetooth : musique, volume et appels doivent fonctionner.",
     "com.google.android.gms.location.history": "Ouvrez Google Maps : la position actuelle s'affiche correctement.",
     "com.hihonor.koBackup": "Ouvrez les réglages de sauvegarde : l'écran s'affiche. Vous ne pourrez plus créer ni restaurer de sauvegarde HONOR : copiez vos données importantes avant (Google ou PC).",
-    "com.hihonor.hnpanpayservice": "Ouvrez l'application de portefeuille ou de paiement si vous en avez une.",
+    "com.hihonor.hnpanpayservice": "Dans les réglages NFC, l'application de paiement par défaut reste sélectionnée ; au premier paiement sans contact, gardez une carte physique au cas où.",
     "com.hihonor.brain": "Testez la recherche du téléphone et les suggestions d'applications.",
     "com.hihonor.aipluginengine": "Testez les fonctions d'intelligence artificielle de la galerie et de l'appareil photo.",
-    "com.google.android.adservices.api": "Rien de visible attendu : vérifiez que le Play Store et Chrome fonctionnent.",
+    "com.google.android.adservices.api": "Rien de visible attendu : vérifiez que le Play Store et Chrome fonctionnent. Si Android refuse la désactivation (module système), le programme affiche l'erreur et rien n'est modifié.",
     "com.google.mainline.adservices": "Rien de visible attendu : vérifiez que le Play Store et Chrome fonctionnent.",
     "com.google.android.ondevicepersonalization.services": "Rien de visible attendu : vérifiez le Play Store.",
     "com.google.android.federatedcompute": "Rien de visible attendu : vérifiez le Play Store.",
@@ -301,7 +307,7 @@ VERIFICATIONS = {
     "com.hihonor.numberidentity": "Appelez-vous depuis un autre téléphone : l'écran d'appel entrant s'affiche ; testez aussi un appel sortant.",
     "com.google.android.tts": "À ne pas désactiver si vous utilisez la navigation vocale de Maps ou TalkBack.",
     "com.touchtype.swiftkey": "Vérifiez d'abord que ce n'est pas votre clavier par défaut ; écrivez ensuite un message.",
-    "com.google.android.googlequicksearchbox": "Testez le widget de recherche Google, « OK Google » et la dictée vocale du clavier.",
+    "com.google.android.googlequicksearchbox": "Google Lens, « OK Google », le fil Discover et le widget de recherche ne fonctionneront plus : ne la désactivez pas si vous utilisez Google Lens. Pour seulement masquer Discover : application Google, Paramètres, Général. Vérifiez aussi la dictée vocale du clavier.",
     "com.hihonor.deskclock": "À ne pas désactiver : il sert aux alarmes (risque de réveil manqué).",
 }
 
