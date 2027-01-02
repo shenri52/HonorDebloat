@@ -5,7 +5,7 @@ Le projet n'a pas encore de version publiée. Ce journal regroupe les évolution
 ## Non publié
 
 ### Classement
-- Recoupement avec la base de UAD-ng (non copiée, licence GPL-3.0) : `sdksandbox`, `printspooler` et `dynsystem` passent en « À conserver », la confiance est relevée pour 12 packages dont le rôle est corroboré, et `python -m honor_debloat.recoupement` refait la comparaison. La méthode est décrite dans `docs/methode-classement.md`.
+- Recoupement avec la base de UAD-ng (non copiée, licence GPL-3.0) : `sdksandbox`, `printspooler` et `dynsystem` passent en « À conserver », la confiance est relevée pour 11 packages dont le rôle est corroboré, et `python -m honor_debloat.recoupement` refait la comparaison. La méthode est décrite dans `docs/methode-classement.md`.
 
 ### Sécurité et fiabilité
 - Une restauration lue dans une session ne peut plus remettre un package protégé à l'état « désactivé » (session falsifiée). Chaque restauration est rattachée à l'inventaire enregistré dans la session, et le contrôle de compatibilité compare aussi la version d'Android, le fabricant, l'appareil et le produit.
